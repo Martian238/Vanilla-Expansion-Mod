@@ -75,6 +75,7 @@ public class VEUnitTypes {
                 }};
             }});
         }};*/
+        /*
         testHotbarUnit = new HotbarUnit("test-hotbar-unit") {{
             health = 600f;
             speed = 1.3f;
@@ -86,5 +87,6 @@ public class VEUnitTypes {
             engineSize = 2.5f;
             outlineColor = Color.valueOf("2a2a2a");
         }};
+        */
     }
 }

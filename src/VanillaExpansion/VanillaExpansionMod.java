@@ -12,6 +12,8 @@ import VanillaExpansion.expand.ui.AchievementUI;
 import VanillaExpansion.expand.ui.HotbarUI;
 import VanillaExpansion.expand.world.block.RectangleBlock;
 import VanillaExpansion.expand.world.block.defense.ShieldArcUnitPowerTurret;
+import VanillaExpansion.expand.world.block.distribution.CableCarTrack;
+import VanillaExpansion.expand.world.block.distribution.ParcelNetwork;
 import VanillaExpansion.ui.VEFonts;
 import VanillaExpansion.ui.VEStyles;
 import VanillaExpansion.ui.bossrush.BossRushRegistry;
@@ -40,6 +42,9 @@ public class VanillaExpansionMod extends Mod {
     public static MultiCrafterPayloadFragment payloadFragment;
     @Override
     public void init() {
+        // 缆车包裹网络：全局更新/绘制、掉落包裹点击与多人同步包
+        ParcelNetwork.register();
+
         LensShockwaveFX.init();
         Events.on(EventType.ClientLoadEvent.class, e -> {
             if(!Vars.mobile){
@@ -172,7 +177,7 @@ public class VanillaExpansionMod extends Mod {
         VEJSUnitTypes.load();
         VEJSPlanets.load();
         VEPlanets.load();
-        VETechTree.load();
+        //VETechTree.load();
         VEFonts.loadFonts();
         //VEModifiedUnitTypes.load();
         VESettings.load();

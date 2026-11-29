@@ -3,10 +3,7 @@ package VanillaExpansion.content;
 import VanillaExpansion.expand.world.block.SixteenDirectionBlock;
 import VanillaExpansion.expand.world.block.debug.DebugBlock;
 import VanillaExpansion.expand.world.block.debug.Module.DebugModules;
-import VanillaExpansion.expand.world.block.distribution.AdaptItemBridge;
-import VanillaExpansion.expand.world.block.distribution.CableCar;
-import VanillaExpansion.expand.world.block.distribution.Junction;
-import VanillaExpansion.expand.world.block.distribution.SideOutputConveyor;
+import VanillaExpansion.expand.world.block.distribution.*;
 import VanillaExpansion.expand.world.block.liquid.AdaptLiquidBridge;
 import VanillaExpansion.expand.world.block.liquid.LiquidOverflowGate;
 import VanillaExpansion.expand.world.block.liquid.LiquidSorter;
@@ -40,7 +37,7 @@ public class VEBlocks {
     // RBMK
     public static Block rbmkRod,rbmkControl,rbmkControlModerated,rbmkControlAuto,rbmkControlAutoModerated,rbmkWreckage,rbmkCooler,rbmkBoiler,rbmkReflector,rbmkModerator,rbmkAbsorber,rbmkConsole;
     //测试玩意
-    public static Block rockCoreDrill,test16Dir,testCoolantDrill,TitleTextBlock,cableCar;
+    public static Block rockCoreDrill,test16Dir,testCoolantDrill,TitleTextBlock,cableCar,cableTrack,parcelPacker,parcelUnpacker;
     public static DebugBlock debug;
 
     public static void load(){
@@ -177,6 +174,7 @@ public class VEBlocks {
             invert = true;
             shownPlanets = ObjectSet.with(VEPlanets.proxima);
         }};
+        /*
         test16Dir = new SixteenDirectionBlock("test-16dir"){{
             requirements(Category.distribution, ItemStack.with(Items.copper, 1));
             buildVisibility = BuildVisibility.shown;
@@ -343,6 +341,7 @@ public class VEBlocks {
             health = 3240;
             buildVisibility = BuildVisibility.sandboxOnly;
         }};
+        */
         debug = new DebugBlock("debug"){{
             requirements(Category.logic, ItemStack.with());
             buildVisibility = BuildVisibility.sandboxOnly;
@@ -359,6 +358,24 @@ public class VEBlocks {
             basketCount = 1;
             itemsPerTrip = 40;
             shownPlanets = ObjectSet.with(VEPlanets.proxima);
+        }};
+        cableTrack = new CableCarTrack("cable-car-track"){{
+            requirements(Category.distribution, ItemStack.with());
+            size = 2;
+            maxConnections = 4;
+            maxRange = 25f;
+        }};
+        parcelPacker = new ParcelPacker("parcel-packer") {{
+            requirements(Category.distribution, ItemStack.with());
+            size = 2;
+            maxConnections = 4;
+            maxRange = 25f;
+        }};
+        parcelUnpacker = new ParcelUnpacker("parcel-unpacker") {{
+            requirements(Category.distribution, ItemStack.with());
+            size = 2;
+            maxConnections = 4;
+            maxRange = 25f;
         }};
     }
 }

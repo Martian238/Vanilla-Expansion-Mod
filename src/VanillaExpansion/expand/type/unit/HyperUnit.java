@@ -56,7 +56,7 @@ public class HyperUnit extends PayloadUnit {
     private void findMods(boolean log){
         multiMod = false;
         if(!mobile) {
-            if(log)Log.info("Finding mods...");
+            //if(log)Log.info("Finding mods...");
             Seq<Mods.LoadedMod> mods = Vars.mods.getMods();
             Seq<String> multiModList = new Seq<>();
             multiModList.clear();
@@ -71,9 +71,9 @@ public class HyperUnit extends PayloadUnit {
                 }
             }
             if (multiMod) {
-                if(log)Log.info("Other mods found: " + multiModList);
+                //if(log)Log.info("Other mods found: " + multiModList);
             } else {
-                if(log)Log.info("Other mods not found");
+                //if(log)Log.info("Other mods not found");
             }
         }
         modFound = true;
@@ -128,10 +128,10 @@ public class HyperUnit extends PayloadUnit {
                 count2++;
             }
         }
-        Log.info("Removed "+count1+" units, "+count2+" buildings");
+        //Log.info("Removed "+count1+" units, "+count2+" buildings");
         if(!Groups.unit.contains(u -> u == this)){
             Groups.unit.add(this);
-            Log.info("Re-added into Groups.unit");
+            //Log.info("Re-added into Groups.unit");
         }
     }
     private UnitController protectedController;
@@ -157,7 +157,7 @@ public class HyperUnit extends PayloadUnit {
             try {
                 findMods(true);
             } catch (Exception e) {
-                Log.info("Failed to find mods. Switching to mobile testing mode.");
+                //Log.info("Failed to find mods. Switching to mobile testing mode.");
                 mobile = true;
             }
         }
@@ -172,7 +172,7 @@ public class HyperUnit extends PayloadUnit {
             if(!switchToEventMode){
                 switchToEventMode = true;
                 UnitEventUpdateManager.add(this);
-                Log.info("Switched to event updating mode.");
+                //Log.info("Switched to event updating mode.");
             }
         }
         statTimer++;
@@ -185,7 +185,7 @@ public class HyperUnit extends PayloadUnit {
             if(protectedController == null){
                 protectedController = this.controller;
                 controllerGot = true;
-                Log.info("Controller saved: "+protectedController);
+                //Log.info("Controller saved: "+protectedController);
             }
             /*
             if(!isShooting() && !isPlayer()){
@@ -208,7 +208,7 @@ public class HyperUnit extends PayloadUnit {
         if(multiMod){
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             if(controller() == null || !controller().isValidController()){
                 try {
@@ -449,7 +449,7 @@ public class HyperUnit extends PayloadUnit {
         if(multiMod){
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             Draw.color(Color.red);
             Lines.stroke(3f);
@@ -523,7 +523,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void controller(UnitController next){
-        Log.info("Method: controller(next) with multiMod: "+multiMod);
+        //Log.info("Method: controller(next) with multiMod: "+multiMod);
         if(multiMod && !tryRecovery){
             return;
         }
@@ -531,7 +531,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void resetController(){
-        Log.info("Method: resetController() with multiMod: "+multiMod);
+        //Log.info("Method: resetController() with multiMod: "+multiMod);
         if(protectedController != null && multiMod){
             controller = protectedController;
             return;
@@ -540,7 +540,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void set(Position pos) {
-        Log.info("Method: set(pos) with multiMod: "+multiMod);
+        //Log.info("Method: set(pos) with multiMod: "+multiMod);
         if(multiMod){
             return;
         }
@@ -548,7 +548,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void set(float x, float y) {
-        Log.info("Method: set(x, y) with multiMod: "+multiMod);
+        //Log.info("Method: set(x, y) with multiMod: "+multiMod);
         if(multiMod){
             return;
         }
@@ -556,7 +556,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void set(UnitType def, UnitController controller) {
-        Log.info("Method: set(def, controller) with multiMod: "+multiMod);
+        //Log.info("Method: set(def, controller) with multiMod: "+multiMod);
         if(multiMod){
             return;
         }
@@ -564,7 +564,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void setType(UnitType type) {
-        Log.info("Method: setType(type) with multiMod: "+multiMod);
+        //Log.info("Method: setType(type) with multiMod: "+multiMod);
         if(multiMod){
             return;
         }
@@ -645,7 +645,7 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void kill(){
-        Log.info("Method: kill() with multiMod: "+multiMod);
+        //Log.info("Method: kill() with multiMod: "+multiMod);
         if(multiMod) {
             if(x < 0) x = 0;
             if(x > state.map.width * tilesize) x = state.map.width * tilesize;
@@ -654,15 +654,15 @@ public class HyperUnit extends PayloadUnit {
             clearEnemy();
             dead = false;
             healthSet(maxHealth);
-            Log.info("Tried stopped");
+            //Log.info("Tried stopped");
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             Time.run(1f, ()->{
                 if(!Groups.unit.contains(u -> u == this)){
                     Groups.unit.add(this);
-                    Log.info("Re-added into Groups.unit");
+                    //Log.info("Re-added into Groups.unit");
                 }
             });
             return;
@@ -671,20 +671,20 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void killed(){
-        Log.info("Method: killed() with multiMod: "+multiMod);
+        //Log.info("Method: killed() with multiMod: "+multiMod);
         if(multiMod) {
             clearEnemy();
             dead = false;
             healthSet(maxHealth);
-            Log.info("Tried stopped");
+            //Log.info("Tried stopped");
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             Time.run(1f, ()->{
                 if(!Groups.unit.contains(u -> u == this)){
                     Groups.unit.add(this);
-                    Log.info("Re-added into Groups.unit");
+                    //Log.info("Re-added into Groups.unit");
                 }
             });
             return;
@@ -693,20 +693,20 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void destroy(){
-        Log.info("Method: destroy() with multiMod: "+multiMod);
+        //Log.info("Method: destroy() with multiMod: "+multiMod);
         if(multiMod) {
             clearEnemy();
             dead = false;
             healthSet(maxHealth);
-            Log.info("Tried stopped");
+            //Log.info("Tried stopped");
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             Time.run(1f, ()->{
                 if(!Groups.unit.contains(u -> u == this)){
                     Groups.unit.add(this);
-                    Log.info("Re-added into Groups.unit");
+                    //Log.info("Re-added into Groups.unit");
                 }
             });
             return;
@@ -715,21 +715,21 @@ public class HyperUnit extends PayloadUnit {
     }
     @Override
     public void remove(){
-        Log.info("Method: remove() with multiMod: "+multiMod);
+        //Log.info("Method: remove() with multiMod: "+multiMod);
         if(multiMod) {
             clearEnemy();
             dead = false;
             healthSet(maxHealth);
-            Log.info("Tried stopped");
-            Log.info("Contains: " + Groups.unit.contains(u -> u == this));
+            //Log.info("Tried stopped");
+            //Log.info("Contains: " + Groups.unit.contains(u -> u == this));
             if(!Groups.unit.contains(u -> u == this)){
                 Groups.unit.add(this);
-                Log.info("Re-added into Groups.unit");
+                //Log.info("Re-added into Groups.unit");
             }
             Time.run(1f, ()->{
                 if(!Groups.unit.contains(u -> u == this)){
                     Groups.unit.add(this);
-                    Log.info("Re-added into Groups.unit");
+                    //Log.info("Re-added into Groups.unit");
                 }
             });
             return;

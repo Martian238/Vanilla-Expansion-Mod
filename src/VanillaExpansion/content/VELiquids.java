@@ -6,6 +6,7 @@ public class VELiquids {
     public static Liquid steam,hotSteam,superhotSteam,ultrahotSteam,spentSteam,moltenCore;
 
     public static void load(){
+        /*
         steam = new Liquid("steam", Color.valueOf("e5e5e5")){{
             gas = true;
             temperature = 1.5f;
@@ -55,5 +56,6 @@ public class VELiquids {
             effect = StatusEffects.burning;
             gasColor = Color.valueOf("ff3d00").a(0.4f);
         }};
+         */
     }
 }
