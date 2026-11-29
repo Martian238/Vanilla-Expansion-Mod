@@ -204,7 +204,8 @@
       "chainLaser": true,
       "maxLength": 280,
       "catchLength": 96,
-      "extendSound": "none"
+      "extendSound": "none",
+      "autoCatchBackRange": 16
     }
   ],
   "parts": [

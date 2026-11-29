@@ -20,6 +20,7 @@ public class AnnihilatePartUnitType extends UnitType {
         flying = true;
         clipSize = 800f;
         envDisabled = 0;
+        allowedInPayloads = false;
     }
     public String sprite = "error";
     public String armSprite1 = "error";

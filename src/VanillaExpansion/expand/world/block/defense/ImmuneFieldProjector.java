@@ -15,6 +15,7 @@ import mindustry.gen.Unit;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
+import mindustry.logic.LAccess;
 import mindustry.type.StatusEffect;
 import mindustry.world.Block;
 import mindustry.world.blocks.payloads.Payload;
@@ -49,6 +50,13 @@ public class ImmuneFieldProjector extends PayloadBlock {
     public Sound nonactiveSound = Sounds.none;
     public float nonactiveSoundVolume = 0.1f;
     public ObjectMap<Block, Seq<StatusEffect>> plans = new ObjectMap<>();
+
+    @Override
+    public void drawPlace(int x, int y, int rotation, boolean valid){
+        super.drawPlace(x, y, rotation, valid);
+        Drawf.dashCircle(x * tilesize + offset, y * tilesize + offset, radius, player.team().color);
+    }
+
     public class ImmuneFieldProjectorBuild extends PayloadBlockBuild<Payload> {
         public float actualRad = 0;
         public boolean wasActive = false;
@@ -179,6 +187,14 @@ public class ImmuneFieldProjector extends PayloadBlock {
         @Override
         public boolean acceptPayload(Building source, Payload payload){
             return this.payload == null && super.acceptPayload(source, payload) && payload.fits(size);
+        }
+        @Override
+        public double sense(LAccess sensor){
+            return switch(sensor) {
+                case efficiency -> hadPayload ? efficiency : 0;
+                case range -> actualRad;
+                default -> super.sense(sensor);
+            };
         }
     }
 }

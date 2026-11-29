@@ -43,7 +43,8 @@
       "maxLength": 560,
       "catchLength": 12,
       "extendSound": "none",
-      "speed": 12
+      "speed": 12,
+      "autoCatchBackRange": 12
     }
   ]
 }

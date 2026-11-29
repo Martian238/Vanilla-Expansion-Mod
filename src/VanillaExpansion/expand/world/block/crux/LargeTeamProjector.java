@@ -13,6 +13,7 @@ import arc.util.io.Reads;
 import arc.util.io.Writes;
 import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
+import mindustry.logic.LAccess;
 import mindustry.world.blocks.production.GenericCrafter;
 public class LargeTeamProjector extends GenericCrafter {
     public LargeTeamProjector(String name){

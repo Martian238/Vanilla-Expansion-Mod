@@ -80,7 +80,7 @@ public class HyperUnit extends PayloadUnit {
     }
 
     private void clearEnemy(){
-        Log.info("Clearing enemies");
+        //Log.info("Clearing enemies");
         int count1 = 0;
         int count2 = 0;
         Seq<String> killNames = new Seq<>();

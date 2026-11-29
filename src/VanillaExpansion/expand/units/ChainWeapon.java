@@ -46,7 +46,8 @@ public class ChainWeapon extends Weapon {
     public float torqueDragMultiplier = 0.25f;
     public float baseCatchRadius = 8f;
     public float backSpeedMultiplier = 0.2f;
-    public float autoCatchRange = 24f;
+    public float autoCatchRange = 16f;
+    public float autoCatchBackRange = 32f;
     public boolean rightClickCancel = true;
     public static class ChainPoint{
         public float x = 0, y = 0;
@@ -202,8 +203,8 @@ public class ChainWeapon extends Weapon {
     }
     public boolean shooting(Unit u, ChainWeaponMount m){
         if(u.isPlayer())return u.isShooting();
-        return u.isShooting() && Units.any(u.aimX - autoCatchRange * 0.5f, u.aimY - autoCatchRange * 0.5f,
-                autoCatchRange, autoCatchRange, unit -> checkNoFlyingChain(m) && !checkCaught(unit, m) && (unit.team != u.team || catchSameTeam));
+        return u.isShooting() && Units.anyEntities(u.aimX - autoCatchRange * 0.5f, u.aimY - autoCatchRange * 0.5f,
+                autoCatchRange, autoCatchRange, unit -> checkNoFlyingChain(m) && !checkCaught(unit, m) && (unit.team != u.team || catchSameTeam) && Mathf.dst2(unit.x, unit.y, u.x, u.y) <= (maxLength - autoCatchBackRange) * (maxLength - autoCatchBackRange));
     }
     public boolean checkCaught(Unit u, ChainWeaponMount m){
         return m.chains.contains(o -> o.caught && o.unit == u);
@@ -246,6 +247,7 @@ public class ChainWeapon extends Weapon {
                 }else{
                     m.currentChainOrder = p == null ? 0 : p.order;
                 }
+                if(p == null) continue;
                 float px = p.realX;
                 float py = p.realY;
                 float releaseRot = Mathf.atan2(u.aimX() - px, u.aimY() - py) * Mathf.radiansToDegrees;
