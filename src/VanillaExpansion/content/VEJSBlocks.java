@@ -9,6 +9,7 @@ import VanillaExpansion.expand.world.block.liquid.LiquidSorter;
 import VanillaExpansion.expand.world.block.liquid.Pipe;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeBeaconSpawner;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeProcessor;
+import VanillaExpansion.expand.world.block.mechanism.minigames.PressureSwitchBlock;
 import VanillaExpansion.expand.world.block.power.ShakeGenerator;
 import VanillaExpansion.expand.world.block.production.ConfigurableHeatProducer;
 import VanillaExpansion.expand.world.block.production.CoolantDrill;
@@ -527,6 +528,9 @@ public class VEJSBlocks {
         new MemoryBlock("isomorphic-memory-bank");
         new LogicBlock("quantum-processor");
         new MemoryBlock("quantum-memory-cell");
+        // group 36.1 瓜星小游戏组件
+        new PressureSwitchBlock("pressure-switch");
+        new PressureSwitchBlock("pressure-switch-large");
         //group 37 其他
         new SentryAlertStorer("sentry-alert-storer");
         new CanvasBlock("test-superlargecanvas"){{

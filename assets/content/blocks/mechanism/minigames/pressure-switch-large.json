@@ -1,0 +1,6 @@
+{
+  "size": 2,
+  "gameOnly": true,
+  "downSound": "si2PressureSwitchPress",
+  "releaseSound": "si2PressureSwitchRelease"
+}

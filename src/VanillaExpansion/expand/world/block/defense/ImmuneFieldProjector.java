@@ -1,11 +1,15 @@
 package VanillaExpansion.expand.world.block.defense;
+import arc.Core;
 import arc.audio.Sound;
+import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
+import arc.graphics.g2d.TextureRegion;
 import arc.math.Mathf;
 import arc.math.geom.Vec2;
 import arc.struct.ObjectMap;
 import arc.struct.Seq;
+import arc.util.Align;
 import arc.util.Time;
 import mindustry.ctype.ContentType;
 import mindustry.entities.Units;
@@ -17,10 +21,15 @@ import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
 import mindustry.logic.LAccess;
 import mindustry.type.StatusEffect;
+import mindustry.ui.Styles;
 import mindustry.world.Block;
 import mindustry.world.blocks.payloads.Payload;
 import mindustry.world.blocks.payloads.PayloadBlock;
 import mindustry.world.meta.BlockStatus;
+import mindustry.world.meta.Stat;
+import mindustry.world.meta.StatUnit;
+import mindustry.world.meta.StatValues;
+
 import static mindustry.Vars.*;
 public class ImmuneFieldProjector extends PayloadBlock {
     public ImmuneFieldProjector(String name) {
@@ -57,6 +66,38 @@ public class ImmuneFieldProjector extends PayloadBlock {
         Drawf.dashCircle(x * tilesize + offset, y * tilesize + offset, radius, player.team().color);
     }
 
+    @Override
+    public void setStats(){
+        super.setStats();
+        stats.add(Stat.range, radius / tilesize, StatUnit.blocks);
+        stats.add(Stat.output, t -> {
+            t.clearChildren();
+            t.left().defaults().left().padLeft(4);
+
+            for(ObjectMap.Entry<Block, Seq<StatusEffect>> entry : plans){
+                t.table(Styles.grayPanel, t2 -> {
+                    t2.align(Align.left);
+                    t2.add("[lightgray]" + Core.bundle.get("stat.input") + ":[]").padRight(8);
+                    t2.image(entry.key.uiIcon).size(32).padRight(2);
+                    t2.add(entry.key.localizedName).color(Color.white).padRight(4);
+                    t2.row();
+                    t2.add("[lightgray]" + Core.bundle.get("stat.immunestatus") + ":[]").padRight(8);
+                    for(int i = 0; i < entry.value.size; i++){
+                        Object o = entry.value.get(i);
+                        if(o instanceof StatusEffect e){
+                            t2.image(e.uiIcon).size(32).padRight(2);
+                            t2.add(e.localizedName).color(Pal.accent).padRight(4);
+                        }else if(o instanceof String s){
+                            StatusEffect e = content.getByName(ContentType.status, s);
+                            t2.image(e.uiIcon).size(32).padRight(2);
+                            t2.add(e.localizedName).color(Pal.accent).padRight(4);
+                        }
+                    }
+                }).growX().pad(5).row();
+            }
+        });
+    }
+
     public class ImmuneFieldProjectorBuild extends PayloadBlockBuild<Payload> {
         public float actualRad = 0;
         public boolean wasActive = false;
@@ -65,6 +106,40 @@ public class ImmuneFieldProjector extends PayloadBlock {
         public Seq<StatusEffect> currentImmunities = new Seq<>();
         public boolean hadPayload = false;
         public Seq<Unit> affectUnits = new Seq<>();
+
+        @Override
+        public void drawSelect(){
+            Drawf.dashCircle(x, y, actualRad, team.color);
+            if(!headless && wasActive && hadPayload){
+                Seq<StatusEffect> es = new Seq<>();
+                for(Object o : currentImmunities){
+                    if(o instanceof StatusEffect e){
+                        es.add(e);
+                    }else if(o instanceof String s){
+                        StatusEffect e = content.getByName(ContentType.status, s);
+                        es.add(e);
+                    }
+                }
+                float dy = size * tilesize / 2f + tilesize;
+                float n = currentImmunities.size;
+                for(int i = 0; i < n; i++){
+                    Draw.z(Layer.plans);
+                    float size = tilesize;
+                    float dx = - 0.5f * (size * n + size * 0.2f * Mathf.clamp(n - 1)) + tilesize / 2f;
+                    float px = dx + size * i * 1.2f + x;
+                    Object o = currentImmunities.get(i);
+                    TextureRegion r = new TextureRegion();
+                    if(o instanceof StatusEffect e){
+                        r = e.uiIcon;
+                    }else if(o instanceof String s){
+                        StatusEffect e = content.getByName(ContentType.status, s);
+                        r = e.uiIcon;
+                    }
+                    Draw.rect(r, px, y + dy, size, size);
+                }
+            }
+        }
+
         public boolean fieldActive(){
             if(efficiency <= 0.1){
                 return false;
