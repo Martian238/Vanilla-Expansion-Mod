@@ -348,18 +348,7 @@ public class VEBlocks {
             alwaysUnlocked = true;
         }};
         DebugModules.register();
-        cableCar = new CableCar("cable-car"){{
-            requirements(Category.distribution, ItemStack.with());
-            health = 120;
-            size = 2;
-            maxConnections = 4;
-            maxRange = 25f;
-            itemSpeed = 2f;
-            basketCount = 1;
-            itemsPerTrip = 40;
-            shownPlanets = ObjectSet.with(VEPlanets.proxima);
-        }};
-        cableTrack = new CableCarTrack("cable-car-track"){{
+        /*cableTrack = new CableCarTrack("cable-car-track"){{
             requirements(Category.distribution, ItemStack.with());
             size = 2;
             maxConnections = 4;
@@ -376,6 +365,6 @@ public class VEBlocks {
             size = 2;
             maxConnections = 4;
             maxRange = 25f;
-        }};
+        }};*/
     }
 }
