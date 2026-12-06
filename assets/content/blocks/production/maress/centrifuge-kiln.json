@@ -39,7 +39,7 @@
     "items": {
       "items": [ "red-soil/10","lead/4" ]
     },
-    "power": 2
+    "power": 1.2
   },
   "warmupSpeed": 0.005,
   "research": {

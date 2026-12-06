@@ -66,11 +66,11 @@ public class InitEndfieldTitle {
                         break;
                     }
                     if(Objects.equals(u.type.name, "ve-zentack-body")){
-                        displayTitle("zentack", 120f, 150f, 0f, true);
+                        displayTitle("zentack", 120f, 150f, 0f, false);
                         break;
                     }
                     if(Objects.equals(u.type.name, "ve-chiniun")){
-                        displayTitle("chiniun", 495f, 140f, 5f, true);
+                        displayTitle("chiniun", 495f, 140f, 5f, false);
                         break;
                     }
                 }

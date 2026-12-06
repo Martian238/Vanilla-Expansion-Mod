@@ -36,7 +36,8 @@ public class VEJSUnitTypes {
     //Maress new types
     public static UnitType shimmer, daybreak, sunrise, twilight;
     public static UnitType uprise, soar, hover, ambush, dive;
-    public static UnitType stink, termite, stinging;
+    public static UnitType stink;
+    public static AmmoUnitType termite, stinging;
     //Lacuna
     public static UnitType sparkle, plasm, surge, tide, thunder;
     public static UnitType vibrate, shakeUnit, quake;
@@ -151,8 +152,8 @@ public class VEJSUnitTypes {
         dive = new UnitType("dive"){{constructor = UnitEntity::create;}};
 
         stink = new UnitType("stink"){{constructor = MechUnit::create;}};
-        termite = new UnitType("termite"){{constructor = LegsUnit::create;}};
-        stinging = new UnitType("stinging"){{constructor = LegsUnit::create;}};
+        termite = new AmmoUnitType("termite"){{constructor = AmmoLegsUnit::new;}};
+        stinging = new AmmoUnitType("stinging"){{constructor = AmmoLegsUnit::new;}};
 
         sparkle = new UnitType("sparkle"){{constructor = PayloadUnit::create;}};
         plasm = new UnitType("plasm"){{constructor = PayloadUnit::create;}};

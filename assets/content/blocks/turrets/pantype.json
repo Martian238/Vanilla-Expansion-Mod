@@ -12,7 +12,7 @@
       "spawnUnit": "pantype-missile",
       "shootEffect": "launchPod",
       "smokeEffect": "drillSteam",
-      "speed": 99999,
+      "speed": 9999999,
       "buildingDamageMultiplier": 0.25
     },
     "thorium": {
@@ -22,7 +22,7 @@
       "spawnUnit": "pantype-missile-thorium",
       "shootEffect": "launchPod",
       "smokeEffect": "drillSteam",
-      "speed": 99999,
+      "speed": 9999999,
       "buildingDamageMultiplier": 0.1
     },
     "nitroalkoss": {
@@ -32,7 +32,7 @@
       "spawnUnit": "pantype-missile-nitroalkoss",
       "shootEffect": "launchPod",
       "smokeEffect": "drillSteam",
-      "speed": 99999,
+      "speed": 9999999,
       "buildingDamageMultiplier": 0.5
     },
     "silicide": {
@@ -42,7 +42,7 @@
       "spawnUnit": "pantype-missile-silicide",
       "shootEffect": "launchPod",
       "smokeEffect": "drillSteam",
-      "speed": 99999,
+      "speed": 9999999,
       "buildingDamageMultiplier": 0.25
     },
     "silicon": {
@@ -52,7 +52,7 @@
       "spawnUnit": "pantype-missile-silicon",
       "shootEffect": "launchPod",
       "smokeEffect": "drillSteam",
-      "speed": 99999,
+      "speed": 9999999,
       "buildingDamageMultiplier": 0.25
     },
     "phase-fabric": {

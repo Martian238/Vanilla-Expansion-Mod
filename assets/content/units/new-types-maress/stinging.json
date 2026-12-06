@@ -10,6 +10,7 @@
       "senior-reconstruct-pad"
     ]
   },
+  "template": "VanillaExpansion.expand.type.unit.AmmoUnitType",
   "health": 1500,
   "armor": 12,
   "immunities": [ "dusty","corroded","spore-slowed" ],
@@ -38,6 +39,8 @@
   "lightColor": "d0ff71",
   "weapons": [
     {
+      "type": "VanillaExpansion.expand.units.AmmoWeapon",
+      "ammoPerShot": 4,
       "name": "stinging-weapon",
       "x": 8,
       "shootY": 7.5,

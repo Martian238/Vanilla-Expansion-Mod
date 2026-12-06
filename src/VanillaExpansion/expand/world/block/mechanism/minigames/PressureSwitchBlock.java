@@ -19,43 +19,30 @@ import java.util.Arrays;
 import static mindustry.Vars.headless;
 import static mindustry.Vars.tilesize;
 
-public class PressureSwitchBlock extends Block {
+public class PressureSwitchBlock extends MinigameBlock {
     public PressureSwitchBlock(String name) {
         super(name);
-        update = true;
         targetable = false;
         underBullets = true;
         solid = false;
-        category = Category.logic;
-        placeableLiquid = true;
-        noUpdateDisabled = false;
-        drawDisabled = false;
         hasShadow = false;
+        autoResetEnabled = false;
     }
 
     public Sound downSound = Sounds.none;
     public Sound releaseSound = Sounds.none;
-    public float soundVolume = 0.3f;
-    public Color offColor = Color.valueOf("ff0000");
-    public Color onColor = Color.valueOf("33ff00");
-    public float offAlpha = 1f;
-    public float onAlpha = 1f;
+    public float soundVolume = 0.2f;
+    public Color offColor = Color.valueOf("ff0044");
+    public Color onColor = Color.valueOf("22ff33");
+    public float offAlpha = 0.5f;
+    public float onAlpha = 0.5f;
     public boolean glow = true;
-
-    public boolean gameOnly = true;
+    /** 对爬爬脚的额外检测半径 */
+    public float legExtraRange = 4f;
 
     public TextureRegion colorRegion = new TextureRegion();
     public TextureRegion glowRegion = new TextureRegion();
 
-    @Override
-    public void init(){
-        super.init();
-        if(gameOnly){
-            drawTeamOverlay = false;
-            breakable = false;
-            buildVisibility = BuildVisibility.sandboxOnly;
-        }
-    }
     @Override
     public void load(){
         super.load();
@@ -64,19 +51,10 @@ public class PressureSwitchBlock extends Block {
         glowRegion = Core.atlas.find(name + "-glow");
     }
 
-    public class PressureSwitchBuild extends Building {
+    public class PressureSwitchBuild extends MinigameBlockBuild {
         public boolean down = false;
         public boolean lastDown = false;
         public float colorProg = 0;
-
-        @Override
-        public boolean collide(Bullet other){
-            return gameOnly || destructible;
-        }
-        @Override
-        public boolean canPickup(){
-            return false;
-        }
 
         public void detectGround(){
             float s = size * tilesize;
@@ -91,7 +69,7 @@ public class PressureSwitchBlock extends Block {
         public void detectLegs(){
             float s = size * tilesize;
             float s2 = s + 32f * tilesize;
-            float r = size * tilesize / 2f;
+            float r = size * tilesize / 2f + legExtraRange;
             down |= Units.anyEntities(x - s2 / 2, y - s2 / 2, s2, s2, u ->
                     u instanceof LegsUnit lu && Arrays.stream(lu.legs()).anyMatch(leg ->
                         !leg.moving && Mathf.dst2(leg.base.x, leg.base.y, x, y) <= r * r
@@ -124,7 +102,7 @@ public class PressureSwitchBlock extends Block {
             Draw.color(offColor.cpy().lerp(onColor, colorProg));
             float a = Mathf.lerp(offAlpha, onAlpha, colorProg);
             if(glow){
-                Drawf.light(x, y, size * tilesize, Draw.getColor(), a);
+                Drawf.light(x, y, size * tilesize, Draw.getColor(), a * 0.5f);
             }
             Draw.rect(colorRegion, x, y);
             Draw.blend(Blending.additive);

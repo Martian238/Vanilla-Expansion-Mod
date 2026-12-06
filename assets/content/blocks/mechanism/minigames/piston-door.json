@@ -1,0 +1,7 @@
+{
+  "size": 1,
+  "length": 2,
+  "gameOnly": true,
+  "closeSound": "si2DoorClose",
+  "openSound": "si2DoorOpen"
+}

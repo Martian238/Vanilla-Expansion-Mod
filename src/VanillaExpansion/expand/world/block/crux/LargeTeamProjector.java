@@ -15,6 +15,9 @@ import mindustry.gen.Sounds;
 import mindustry.graphics.Layer;
 import mindustry.logic.LAccess;
 import mindustry.world.blocks.production.GenericCrafter;
+
+import static mindustry.Vars.headless;
+
 public class LargeTeamProjector extends GenericCrafter {
     public LargeTeamProjector(String name){
         super(name);
@@ -68,6 +71,7 @@ public class LargeTeamProjector extends GenericCrafter {
     @Override
     public void load(){
         super.load();
+        if(headless) return;
         projectionRegion = Core.atlas.find(name + projectionSuffix);
         shadowRegion = Core.atlas.find(shadowSprite);
     }
@@ -89,6 +93,7 @@ public class LargeTeamProjector extends GenericCrafter {
         @Override
         public void draw(){
             super.draw();
+            if(headless) return;
             float f = currentHeightFraction;
             float rf = currentRadiusConfig * 0.1f;
             float cs = Core.camera.height;

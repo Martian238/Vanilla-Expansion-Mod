@@ -10,7 +10,9 @@ import arc.math.geom.Vec2;
 import arc.struct.ObjectMap;
 import arc.struct.Seq;
 import arc.util.Align;
+import arc.util.Log;
 import arc.util.Time;
+import arc.util.Tmp;
 import mindustry.ctype.ContentType;
 import mindustry.entities.Units;
 import mindustry.gen.Building;
@@ -47,6 +49,8 @@ public class ImmuneFieldProjector extends PayloadBlock {
     }
     public float radius = 10 * tilesize;
     public float baseCheckInterval = 20f;
+    public float pullRadius = 4 * tilesize;
+    public float pullForce = 0.1f;
     public boolean lighting = true;
     public boolean topSprite = false;
     public float maxRadiusMultiplier = 3;
@@ -177,15 +181,23 @@ public class ImmuneFieldProjector extends PayloadBlock {
                     currentImmunities = getImmunities();
                     affectUnits.clear();
                     Units.nearby(team, x - actualRad, y - actualRad, actualRad * 2, actualRad * 2, unit -> {
-                        if(Mathf.dst(unit.x, unit.y, x, y) <= actualRad - unit.hitSize / 2){
+                        float d = Mathf.dst(unit.x, unit.y, x, y);
+                        if(d <= actualRad - unit.hitSize / 2){
                             for(Object o : currentImmunities){
                                 if(o instanceof StatusEffect e){
                                     if(unit.hasEffect(e)) unit.unapply(e);
-                                    affectUnits.add(unit);
                                 }else if(o instanceof String s){
                                     StatusEffect e = content.getByName(ContentType.status, s);
                                     if(unit.hasEffect(e)) unit.unapply(e);
-                                    affectUnits.add(unit);
+                                }
+                            }
+                            affectUnits.add(unit);
+                            if(pullForce > 0) {
+                                float extra = d - (actualRad - unit.hitSize / 2 - pullRadius);
+                                if (extra > 0) {
+                                    Tmp.v3.set(unit).sub(new Vec2(x, y)).nor().scl(pullForce * extra);
+                                    Tmp.v3.setAngle(180f + Mathf.atan2(unit.x - x, unit.y - y) * Mathf.radiansToDegrees);
+                                    unit.impulse(Tmp.v3);
                                 }
                             }
                         }

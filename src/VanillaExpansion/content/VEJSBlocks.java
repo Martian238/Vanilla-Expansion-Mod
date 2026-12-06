@@ -9,7 +9,10 @@ import VanillaExpansion.expand.world.block.liquid.LiquidSorter;
 import VanillaExpansion.expand.world.block.liquid.Pipe;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeBeaconSpawner;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeProcessor;
+import VanillaExpansion.expand.world.block.mechanism.minigames.BeamSensor;
+import VanillaExpansion.expand.world.block.mechanism.minigames.PistonDoor;
 import VanillaExpansion.expand.world.block.mechanism.minigames.PressureSwitchBlock;
+import VanillaExpansion.expand.world.block.mechanism.minigames.RangedSwitchBlock;
 import VanillaExpansion.expand.world.block.power.ShakeGenerator;
 import VanillaExpansion.expand.world.block.production.ConfigurableHeatProducer;
 import VanillaExpansion.expand.world.block.production.CoolantDrill;
@@ -34,6 +37,8 @@ import mindustry.world.blocks.storage.*;
 import mindustry.world.blocks.sandbox.*;
 public class VEJSBlocks {
     public static CoreBlock isoCore1, isoCore5, genCore;
+    public static PistonDoor pd1, pd2;
+    public static BeamSensor bs1, bs2;
     public static void load() {
         // group 0 原版普通新物流元件
         new DuctJunction("duct-junction");
@@ -427,7 +432,7 @@ public class VEJSBlocks {
         // group 30 钍炮合金炮
         new ItemTurret("buster");
         new ItemTurret("parasite");
-        new ItemTurret("shower");
+        new ItemTurret("chaser");
         new PowerTurret("chain");
         new PowerTurret("sweep");
         new ItemTurret("stab");
@@ -529,8 +534,18 @@ public class VEJSBlocks {
         new LogicBlock("quantum-processor");
         new MemoryBlock("quantum-memory-cell");
         // group 36.1 瓜星小游戏组件
+        new RangedSwitchBlock("ranged-switch");
+        new RangedSwitchBlock("once-ranged-switch");
         new PressureSwitchBlock("pressure-switch");
-        new PressureSwitchBlock("pressure-switch-large");
+        new PressureSwitchBlock("large-pressure-switch");
+        bs1 = new BeamSensor("beam-sensor");
+        bs1.registerRectangleTile();
+        bs2 = new BeamSensor("wide-beam-sensor");
+        bs2.registerRectangleTile();
+        pd1 = new PistonDoor("piston-door");
+        pd1.registerRectangleTile();
+        pd2 = new PistonDoor("large-piston-door");
+        pd2.registerRectangleTile();
         //group 37 其他
         new SentryAlertStorer("sentry-alert-storer");
         new CanvasBlock("test-superlargecanvas"){{

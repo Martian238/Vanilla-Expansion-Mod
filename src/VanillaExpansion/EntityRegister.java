@@ -34,6 +34,8 @@ public class EntityRegister {
         put(OmicronUnit.class, OmicronUnit::new);
         put(HyperSpawnUnit.class, HyperSpawnUnit::new);
         put(OrbitStrikeBeaconUnit.class, OrbitStrikeBeaconUnit::new);
+        put(AccelMissileUnit.class, AccelMissileUnit::new);
+        put(AmmoLegsUnit.class, AmmoLegsUnit::new);
     }
     public static <T extends Entityc> void put(Class<T> c, Prov<T> prov) {
         needIdClasses.put(c, new ProvSet(prov));

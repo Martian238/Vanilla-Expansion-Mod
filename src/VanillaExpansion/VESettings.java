@@ -20,6 +20,7 @@ public class VESettings {
     public static final String multicrafterShowOutput = "ve-multicrafter-show-output"; // 多配方工厂产物预览
     public static final String propedroneQuiet = "ve-propedrone-quiet"; // 无人机螺旋桨
     public static final String coreUnitLight = "ve-core-unit-light"; // 核心单位探照灯
+    public static final String unitAmmoBarAlpha = "ve-unit-ammo-bar-alpha"; // 弹药条不透明度
     public static final Seq<Category> categories = new Seq<>();
     public static boolean changed = false;
     public static boolean fcf = false;
@@ -39,7 +40,8 @@ public class VESettings {
                 .bool(multicrafterSleep, true)
                 .bool(multicrafterShowOutput, true)
                 .bool(propedroneQuiet, false)
-                .bool(coreUnitLight, true);
+                .bool(coreUnitLight, true)
+                .slider(unitAmmoBarAlpha, 0.7f, 0f, 1f, 0.1f);
 
         for (Category category : categories) {
             for (Setting setting : category.settings) {

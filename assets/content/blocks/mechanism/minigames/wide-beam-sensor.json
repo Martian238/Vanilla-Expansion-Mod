@@ -1,0 +1,6 @@
+{
+  "wide": true,
+  "gameOnly": true,
+  "activateSound": "si2SensorOn",
+  "deactivateSound": "si2SensorOff"
+}

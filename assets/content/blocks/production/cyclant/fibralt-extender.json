@@ -3,7 +3,6 @@
   "requirements": [ "lead/80","graphite/75","silicon/40","cobalt/55" ],
   "category": "crafting",
   "size": 2,
-  "researchCostMultiplier": 0.5,
   "hasPower": true,
   "hasLiquids": false,
   "drawer": {

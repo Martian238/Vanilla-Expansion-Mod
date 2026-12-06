@@ -10,6 +10,7 @@
       "junior-reconstruct-pad"
     ]
   },
+  "template": "VanillaExpansion.expand.type.unit.AmmoUnitType",
   "health": 700,
   "armor": 8,
   "immunities": [ "dusty","corroded","spore-slowed" ],
@@ -31,6 +32,8 @@
   "lightColor": "d0ff71",
   "weapons": [
     {
+      "type": "VanillaExpansion.expand.units.AmmoWeapon",
+      "ammoPerShot": 12,
       "name": "termite-weapon",
       "x": 7,
       "shootY": 7,

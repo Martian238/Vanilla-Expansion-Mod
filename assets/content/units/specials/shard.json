@@ -57,7 +57,7 @@
         "type": "ShootAlternate",
         "spread": 7
       },
-      "recoil": 4,
+      "recoil": 1,
       "parts": [
         {
           "type": "RegionPart",
@@ -66,7 +66,7 @@
           "under": true,
           "mirror": false,
           "moveY": -3,
-          "recoilIndex": 0
+          "recoilIndex": 1
         },
         {
           "type": "RegionPart",
@@ -75,10 +75,10 @@
           "under": true,
           "mirror": false,
           "moveY": -3,
-          "recoilIndex": 1
+          "recoilIndex": 0
         }
       ],
-      "recoil": 1,
+      "recoils": 2,
       "shootY": 6.25,
       "reload": 14,
       "shootCone": 15,

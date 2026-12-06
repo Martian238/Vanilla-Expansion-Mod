@@ -1,0 +1,235 @@
+{
+  "requirements": [ "thorium/150","ferrum/100","silicon/300","aluminium/100" ],
+  "category": "turret",
+  "size": 4,
+  "outlineColor": "2d2f39",
+  "ammoTypes": {
+    "ferrum": {
+      "ammoMultiplier": 1,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    },
+    "silicide": {
+      "ammoMultiplier": 1,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile-silicide",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    },
+    "surge-alloy": {
+      "ammoMultiplier": 4,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile-surge",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    },
+    "blast-compound": {
+      "ammoMultiplier": 1,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile-blast",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    },
+    "nitroalkoss": {
+      "ammoMultiplier": 2,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile-nitroalkoss",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    },
+    "phase-fabric": {
+      "ammoMultiplier": 2,
+      "reloadMultiplier": 1,
+      "rangeChange": 0,
+      "spawnUnit": "chaser-missile-phase",
+      "shootEffect": "shootTitan",
+      "smokeEffect": "shockwave",
+      "speed": 9999999,
+      "buildingDamageMultiplier": 0.25,
+      "armorMultiplier": 0.5
+    }
+  },
+  "shoot": {
+  "shots": 6,
+  "shotDelay": 10,
+"type": "ShootBarrel",
+"barrels": [
+9.5,
+0,
+0,
+-9.5,
+0,
+0
+  ]
+  },
+  "minWarmup": 0.5,
+  "shootWarmupSpeed": 0.1,
+  "recoil": 2,
+  "shootSound": "lbp3Searchlight",
+  "soundPitchMax": 1.04,
+  "soundPitchMin": 0.96,
+  "ammoPerShot": 12,
+  "maxAmmo": 60,
+  "recoils": 2,
+  "shootX": 0,
+  "shootY": 14,
+  "reload": 180,
+  "range": 480,
+  "health": 5000,
+  "armor": 7,
+  "shake": 5,
+  "ammoUseEffect": "none",
+  "inaccuracy": 30,
+  "shootCone": 2,
+  "rotateSpeed": 6,
+  "targetBlocks": false,
+  "targetUnderBlocks": false,
+  "unitSort": "grouped",
+  "recoilTime": 15,
+  "liquidCapacity": 60,
+  "drawer": {
+    "type": "DrawTurret",
+    "basePrefix": "thorium-",
+    "parts": [
+      {
+        "type": "RegionPart",
+        "suffix": "-tube-r",
+        "progress": "recoil",
+        "moveX": 0,
+        "moveY": -2.5,
+        "under": true,
+        "recoilIndex": 0,
+        "children": [
+          {
+            "type": "RegionPart",
+            "suffix": "-tube-heat",
+            "progress": {
+              "type": "reload",
+              "ops": [
+                { "op": "inv" },
+                {
+                  "op": "mul",
+                  "amount": 5
+                },
+                { "op": "clamp" },
+                {
+                  "op": "add",
+                  "other": {
+                    "type": "reload",
+                    "ops": [
+                      {
+                        "op": "mul",
+                        "amount": 1.6
+                      },
+                      { "op": "clamp" },
+                      { "op": "inv" },
+                      {
+                        "op": "mul",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "outline": false,
+            "under": true,
+            "blending": "additive",
+            "color": "aa340000",
+            "colorTo": "aa3400"
+          }
+        ]
+      },
+      {
+        "type": "RegionPart",
+        "suffix": "-tube-l",
+        "progress": "recoil",
+        "moveX": 0,
+        "moveY": -2.5,
+        "under": true,
+        "recoilIndex": 1,
+        "xScl": -1,
+        "children": [
+          {
+            "type": "RegionPart",
+            "suffix": "-tube-heat",
+            "progress": {
+              "type": "reload",
+              "ops": [
+                { "op": "inv" },
+                {
+                  "op": "mul",
+                  "amount": 5
+                },
+                { "op": "clamp" },
+                {
+                  "op": "add",
+                  "other": {
+                    "type": "reload",
+                    "ops": [
+                      {
+                        "op": "mul",
+                        "amount": 1.6
+                      },
+                      { "op": "clamp" },
+                      { "op": "inv" },
+                      {
+                        "op": "mul",
+                        "amount": -1
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "outline": false,
+            "under": true,
+            "blending": "additive",
+            "color": "aa340000",
+            "colorTo": "aa3400"
+          }
+        ]
+      }
+    ]
+  },
+  "research": {
+    "parent": "burst",
+    "objectives": [ 
+      {
+        "type": "OnSector",
+        "preset": "slate-guardpost"
+      }
+    ]
+  },
+  "researchCostMultiplier": 0.1,
+  "coolantMultiplier": 3,
+  "consumes": {
+    "coolant": {
+      "type": "ConsumeCoolant",
+      "amount": 0.2
+    }
+  },
+  "shownPlanets": [ "cyclant","phoon","maress","thavina" ]
+}
