@@ -96,7 +96,7 @@ public class RangedSwitchBlock extends MinigameBlock {
 
         @Override
         public void updateTile(){
-            if(Core.input.keyTap(KeyCode.mouseRight) && playerWithin()){
+            if((Core.input.keyTap(KeyCode.mouseRight) || Core.input.keyTap(KeyCode.k)) && playerWithin()){
                 configTapped();
             };
         }

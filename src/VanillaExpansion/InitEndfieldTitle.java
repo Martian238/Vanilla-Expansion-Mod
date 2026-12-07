@@ -234,7 +234,7 @@ public class InitEndfieldTitle {
         }
     }
 
-    private static Fi findPic(Fi dir, String name){
+    public static Fi findPic(Fi dir, String name){
         if(dir == null || !dir.exists() || !dir.isDirectory()) return null;
         for(Fi f : dir.list()){
             if(f.isDirectory()){

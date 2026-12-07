@@ -27,6 +27,8 @@ import mindustry.gen.Sounds;
 import mindustry.gen.Unit;
 import mindustry.graphics.Drawf;
 import mindustry.type.StatusEffect;
+
+import static mindustry.Vars.headless;
 import static mindustry.Vars.tilesize;
 public class WarpAbility extends Ability {
     public WarpAbility() {}
@@ -156,7 +158,7 @@ public class WarpAbility extends Ability {
                 wy = Math.min(Math.max(Core.input.mouseWorldY(), 0), Vars.state.map.height * tilesize);
             }
             wRot = Mathf.atan2(wx - unit.x, wy - unit.y) * Mathf.radiansToDegrees;
-            if(Mathf.chanceDelta(warpPrepareEffectChance)) {
+            if(Mathf.chanceDelta(warpPrepareEffectChance) && !headless) {
                 warpPrepareEffect.at(unit.x + Mathf.range(warpPrepareEffectSpread), unit.y + Mathf.range(warpPrepareEffectSpread));
             }
             rotateToWarp(unit);
@@ -184,39 +186,41 @@ public class WarpAbility extends Ability {
         float d = Mathf.dst(x1, y1, x2, y2);
         unit.x(x2);
         unit.y(y2);
-        warpBeginEffect.at(x1, y1, r, warpEffectColor);
-        warpEndEffect.at(x2, y2, r, warpEffectColor);
-        Effect line = new Effect(warpTrailLife, 80000f, e -> {
-            Drawf.light(x1, y1, x2, y2, warpTrailStroke * e.fout(), warpEffectColor, 1f);
-            Lines.stroke(warpTrailStroke * e.fout());
-            Draw.color(warpTrailColor1);
-            Lines.line(x1, y1, x2, y2);
-            Lines.stroke(warpTrailStroke * e.fout() * 0.6f);
-            Draw.color(warpTrailColor2);
-            Lines.line(x1, y1, x2, y2);
-            Lines.stroke(warpTrailStroke * e.fout() * 0.3f);
-            Draw.color(warpTrailColor3);
-            Lines.line(x1, y1, x2, y2);
-        });
-        line.at(x1, y1);
-        if(useAutoWarpEffect){
-            WarpParticleEffect wp = new WarpParticleEffect(){{
-                generalLength = d;
-                lengthFrom = Math.min(20f, d / 36f);
-                lengthTo = Math.min(5f, d / 144f);
-                stroke = 2f;
-                colorFrom = warpEffectColor;
-                colorTo = warpEffectColor;
-                lifetime = 60f;
-                particles = Mathf.ceil(d / 14.4f);
-                width = unit.hitSize() * 0.8f;
-            }};
-            wp.at(x1, y1, r);
+        if(!headless) {
+            warpBeginEffect.at(x1, y1, r, warpEffectColor);
+            warpEndEffect.at(x2, y2, r, warpEffectColor);
+            Effect line = new Effect(warpTrailLife, 80000f, e -> {
+                Drawf.light(x1, y1, x2, y2, warpTrailStroke * e.fout(), warpEffectColor, 1f);
+                Lines.stroke(warpTrailStroke * e.fout());
+                Draw.color(warpTrailColor1);
+                Lines.line(x1, y1, x2, y2);
+                Lines.stroke(warpTrailStroke * e.fout() * 0.6f);
+                Draw.color(warpTrailColor2);
+                Lines.line(x1, y1, x2, y2);
+                Lines.stroke(warpTrailStroke * e.fout() * 0.3f);
+                Draw.color(warpTrailColor3);
+                Lines.line(x1, y1, x2, y2);
+            });
+            line.at(x1, y1);
+            if (useAutoWarpEffect) {
+                WarpParticleEffect wp = new WarpParticleEffect() {{
+                    generalLength = d;
+                    lengthFrom = Math.min(20f, d / 36f);
+                    lengthTo = Math.min(5f, d / 144f);
+                    stroke = 2f;
+                    colorFrom = warpEffectColor;
+                    colorTo = warpEffectColor;
+                    lifetime = 60f;
+                    particles = Mathf.ceil(d / 14.4f);
+                    width = unit.hitSize() * 0.8f;
+                }};
+                wp.at(x1, y1, r);
+            }
+            warpSound.at(x1, y1, 1f, warpSoundVolume * Math.max(0.33f, d / warpMinWarmupDistance));
+            warpSound.at(x2, y2, 1f, warpSoundVolume * Math.max(0.33f, d / warpMinWarmupDistance));
+            Effect.shake(warpShake, warpShake * 2f, x1, y1);
+            Effect.shake(warpShake, warpShake * 2f, x2, y2);
         }
-        warpSound.at(x1, y1, 1f, warpSoundVolume * Math.max(0.33f, d / warpMinWarmupDistance));
-        warpSound.at(x2, y2, 1f, warpSoundVolume * Math.max(0.33f, d / warpMinWarmupDistance));
-        Effect.shake(warpShake, warpShake * 2f, x1, y1);
-        Effect.shake(warpShake, warpShake * 2f, x2, y2);
     }
     public void rotateToWarp(Unit unit){
         rotAllowWarp = false;
@@ -233,7 +237,7 @@ public class WarpAbility extends Ability {
     }
     @Override
     public void draw(Unit unit){
-        if(warpCharging){
+        if(warpCharging && !headless) {
             if(warpEndParts.size > 0){
                 float prog = Mathf.clamp(warpWarmup / warpMinWarmup);
                 DrawPart.params.set(prog, prog, prog, prog, prog, prog, wx, wy, wRot);

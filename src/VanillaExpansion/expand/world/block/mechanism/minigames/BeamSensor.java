@@ -47,7 +47,7 @@ public class BeamSensor extends MinigameBlock{
     public Color onColorBright = onColor.cpy().lerp(Color.white, 0.5f);
     public Sound activateSound = Sounds.none;
     public Sound deactivateSound = Sounds.none;
-    public float soundVolume = 0.6f;
+    public float soundVolume = 0.4f;
     public boolean wide = false;
     public boolean detectGround = true;
     public boolean detectAir = true;

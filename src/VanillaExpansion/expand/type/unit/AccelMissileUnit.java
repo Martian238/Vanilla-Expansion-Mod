@@ -16,6 +16,7 @@ import arc.util.io.Writes;
 import arc.util.pooling.Pools;
 import mindustry.Vars;
 import mindustry.content.Fx;
+import mindustry.content.UnitTypes;
 import mindustry.entities.UnitSorts;
 import mindustry.entities.Units;
 import mindustry.entities.abilities.Ability;
@@ -23,6 +24,7 @@ import mindustry.entities.units.StatusEntry;
 import mindustry.entities.units.WeaponMount;
 import mindustry.gen.*;
 import mindustry.graphics.Layer;
+import mindustry.type.UnitType;
 import mindustry.world.Tile;
 import mindustry.world.blocks.environment.Floor;
 
@@ -39,6 +41,8 @@ public class AccelMissileUnit extends UnitEntity {
     public float spawnX, spawnY;
 
     public float delta(){ return Time.delta; }
+
+    private Seq<UnitType> types = new Seq<>();
 
     @Override
     public void update(){
@@ -255,6 +259,12 @@ public class AccelMissileUnit extends UnitEntity {
             targetY = ty = spawnY = y;
             vx = type.speed * Mathf.cosDeg(rotation);
             vy = type.speed * Mathf.sinDeg(rotation);
+            types.clear();
+            for(UnitType ut : content.units()){
+                if(ut instanceof AccelMissileUnitType && !types.contains(ut)){
+                    types.add(ut);
+                }
+            }
             initialized = true;
         }
         searchEnemies();
@@ -286,8 +296,15 @@ public class AccelMissileUnit extends UnitEntity {
         vy *= (1 - type.drag * delta());
         killTimer += delta();
         if(killTimer >= type.lifetime) kill();
-        if (killTimer >= 60f && !hasTarget && Mathf.chanceDelta(0.1) && Groups.unit.count(u -> u instanceof AccelMissileUnit && u.team == team) > state.teams.get(team).unitCap) {
-            kill();
+        if (killTimer >= 60f && !hasTarget && Mathf.chanceDelta(0.1)) {
+            int amount = 0;
+            for(UnitType ut : types){
+                amount += team.data().countType(ut);
+                if(amount > state.teams.get(team).unitCap){
+                    kill();
+                    break;
+                }
+            }
         }
     }
 

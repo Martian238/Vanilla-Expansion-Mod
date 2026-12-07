@@ -96,9 +96,13 @@ public class CustomFx{
     shockwaveSparks = new Effect(75f, e -> {
         color(e.color);
         Lines.stroke(1.25f + 1.25f*e.fout());
-        float spread = 30f;
+        float mul = 1;
+        if(e.data instanceof Float f){
+            mul = f / 15f;
+        }
+        float spread = 30f * mul;
         rand.setSeed(e.id);
-        for(int i = 0; i < 20; i++){
+        for(int i = 0; i < 20 * mul; i++){
             float ang = e.rotation + rand.range(17f);
             v.trns(ang, rand.random(e.fin() * 55f));
             Lines.lineAngle(e.x + v.x + rand.range(spread), e.y + v.y + rand.range(spread), ang, e.fout() * 10f * rand.random(1f));
@@ -130,6 +134,58 @@ public class CustomFx{
         color();
         Fill.circle(e.x, e.y, 6f * e.fout());
         Drawf.light(e.x, e.y, rad * 1.6f, Team.crux.color, e.fout());
+    }),
+    shockwaveChargeLine = new Effect(360f, 100f, e -> {
+        if(e.data instanceof Vec3 d){
+            float dx = d.x;
+            float dy = d.y;
+            float delay = d.z;
+            float life = 30f;
+            if(e.fin() * e.lifetime <= delay + life && e.fin() * e.lifetime >= delay){
+                float fin = Mathf.clamp((e.fin() * e.lifetime - delay) / life);
+                float fout = (1 - fin) * (1 - fin);
+                float s = e.rotation;
+                Lines.stroke(s * fout);
+                Draw.z(Layer.flyingUnitLow - 5f);
+                Draw.blend(Blending.additive);
+                Draw.color(e.color.cpy().lerp(Color.white, 0.25f - 0.25f * fin));
+                Draw.alpha((1 - fin) * Mathf.clamp((delay + 5f) / 30f));
+                Lines.line(e.x, e.y, e.x + dx, e.y + dy);
+                Drawf.light(e.x, e.y, e.x + dx, e.y + dy, s * fout, e.color, 1 - fin);
+                Draw.blend();
+            }
+        }
+    }),
+    shockwaveChargeLineDark = new Effect(360f, 100f, e -> {
+        if(e.data instanceof Vec3 d){
+            float dx = d.x;
+            float dy = d.y;
+            float delay = d.z;
+            float life = 30f;
+            if(e.fin() * e.lifetime <= delay + life && e.fin() * e.lifetime >= delay){
+                float fin = Mathf.clamp((e.fin() * e.lifetime - delay) / life);
+                float fout = (1 - fin) * (1 - fin);
+                float s = e.rotation;
+                Lines.stroke(s * fout);
+                Draw.color(e.color.cpy().lerp(Color.white, 0.5f - 0.5f * fin));
+                Draw.z(Layer.effect);
+                Lines.line(e.x, e.y, e.x + dx, e.y + dy);
+                Drawf.light(e.x, e.y, e.x + dx, e.y + dy, s * fout, e.color, 1 - fin);
+                Draw.z(Layer.effect + 0.1f);
+                Draw.color(Color.black);
+                Draw.alpha(1 - fin);
+                Lines.line(e.x, e.y, e.x + dx, e.y + dy);
+            }
+        }
+    }),
+    shockwaveSquareParticle = new Effect(30f, 40f, e -> {
+        float size = e.rotation * tilesize * e.fout() * e.fout() * e.fout() * e.fout();
+        Draw.color(e.color.cpy().lerp(Color.white, 0.25f * e.fout()));
+        Draw.alpha(e.fout());
+        float ex = e.x + Mathf.range(1f);
+        float ey = e.y + Mathf.range(1f);
+        Fill.square(ex, ey, size);
+        Drawf.light(ex, ey, size, e.color, e.fout());
     }),
     annihilateInterrupt = new Effect(40f, e -> {
         color(Team.sharded.color.cpy().mul(1.5f), Team.sharded.color.cpy(), e.fin());

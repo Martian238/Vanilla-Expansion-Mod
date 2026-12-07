@@ -16,7 +16,7 @@
   "shootY": 5.25,
   "laserColor": "ffd37f",
   "research": {
-    "parent": "burst",
+    "parent": "chaser",
     "objectives": [
       {
         "type": "OnSector",

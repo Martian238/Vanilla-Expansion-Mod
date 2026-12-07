@@ -22,6 +22,7 @@ import mindustry.world.Tile;
 import mindustry.world.blocks.defense.turrets.PowerTurret;
 import java.util.Objects;
 
+import static mindustry.Vars.headless;
 import static mindustry.Vars.tilesize;
 public class MelonicArrayPillar extends PowerTurret {
     public MelonicArrayPillar(String name) {
@@ -46,7 +47,7 @@ public class MelonicArrayPillar extends PowerTurret {
         boolean bo = false;
         for(Building b : Groups.build){
             if(Objects.equals(b.block.name, this.name)){
-                if (!Vars.headless) {
+                if (!headless) {
                     Draw.z(Layer.buildBeam);
                 }
                 Draw.color(Color.valueOf("e44646"));
@@ -99,6 +100,7 @@ public class MelonicArrayPillar extends PowerTurret {
     @Override
     public void load(){
         super.load();
+        if(headless) return;
         shadowRegionPillar = Core.atlas.find(shadowName);
     }
     public class MelonicArrayPillarBuild extends PowerTurretBuild {
@@ -112,7 +114,7 @@ public class MelonicArrayPillar extends PowerTurret {
                 //paramEffect = absorbEffect;
                 Groups.bullet.intersect(x - rad, y - rad, rad * 2f, rad * 2f, bulletConsumer);
                 Units.nearby(team, x, y, rad + 10f, unitConsumer);
-            if (!Vars.headless) {
+            if (!headless) {
                 Draw.z(Layer.flyingUnitLow - 1f);
             }
             float elevation = 40f;
