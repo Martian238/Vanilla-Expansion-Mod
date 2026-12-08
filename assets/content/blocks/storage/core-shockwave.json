@@ -1,7 +1,7 @@
 {
   "type": "VanillaExpansion.expand.world.block.crux.ShockwaveCoreBlock",//Java
   "chargeSound": "coreShockwaveCharge",
-  //"subChargeSound": "lbp3AirSuction",
+  "subChargeSound": "lbp3AirSuction",
   "size": 5,
   "category": "effect",
   "buildVisibility": "sandboxOnly",

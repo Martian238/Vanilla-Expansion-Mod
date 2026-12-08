@@ -100,7 +100,7 @@ public class CustomFx{
         if(e.data instanceof Float f){
             mul = f / 15f;
         }
-        float spread = 30f * mul;
+        float spread = 15f * mul + 5f;
         rand.setSeed(e.id);
         for(int i = 0; i < 20 * mul; i++){
             float ang = e.rotation + rand.range(17f);
@@ -145,13 +145,14 @@ public class CustomFx{
                 float fin = Mathf.clamp((e.fin() * e.lifetime - delay) / life);
                 float fout = (1 - fin) * (1 - fin);
                 float s = e.rotation;
-                Lines.stroke(s * fout);
+                float stroke = s * fout * 10 / Mathf.clamp(30 - delay, 10, 30);
+                Lines.stroke(stroke);
                 Draw.z(Layer.flyingUnitLow - 5f);
                 Draw.blend(Blending.additive);
                 Draw.color(e.color.cpy().lerp(Color.white, 0.25f - 0.25f * fin));
                 Draw.alpha((1 - fin) * Mathf.clamp((delay + 5f) / 30f));
                 Lines.line(e.x, e.y, e.x + dx, e.y + dy);
-                Drawf.light(e.x, e.y, e.x + dx, e.y + dy, s * fout, e.color, 1 - fin);
+                Drawf.light(e.x, e.y, e.x + dx, e.y + dy, stroke, e.color, 1 - fin);
                 Draw.blend();
             }
         }
@@ -178,14 +179,75 @@ public class CustomFx{
             }
         }
     }),
-    shockwaveSquareParticle = new Effect(30f, 40f, e -> {
-        float size = e.rotation * tilesize * e.fout() * e.fout() * e.fout() * e.fout();
-        Draw.color(e.color.cpy().lerp(Color.white, 0.25f * e.fout()));
-        Draw.alpha(e.fout());
+    shockwaveSquareParticle = new Effect(90f, 40f, e -> {
+        rand.setSeed(e.id);
+        float life = rand.random(0.45f, 1f) * rand.random(0.45f, 1f) * 90f;
+        float fout = Mathf.clamp((life - e.fin() * 90f) / life);
+        float size = e.rotation * tilesize * fout * fout * fout;
+        Draw.z(Layer.effect);
+        Draw.color(e.color.cpy().lerp(Color.white, 0.25f * fout));
+        Draw.alpha(fout);
         float ex = e.x + Mathf.range(1f);
         float ey = e.y + Mathf.range(1f);
         Fill.square(ex, ey, size);
-        Drawf.light(ex, ey, size, e.color, e.fout());
+        Draw.z(Layer.fogOfWar - 0.9f);
+        float shadowA = Mathf.clamp(e.fout() * 12 - 11f);
+        Drawf.squareShadow(ex, ey, size * 2f, shadowA);
+        Drawf.squareShadow(ex, ey, size * 2f, shadowA);
+        Drawf.light(ex, ey, size, e.color, fout);
+    }),
+    shockwaveWave = new Effect(180f, 400f * 36f * 1.1f, e -> {
+        float fin = e.fin() * e.fin();
+        float r = 400f * 36f;
+        float max = 30;
+        float camR = Mathf.dst(Core.camera.width, Core.camera.height) / 2f;
+        float camDst = Mathf.dst(Core.camera.position.x, Core.camera.position.y, e.x, e.y);
+        for(int i = 0; i < max; i++){
+            float mul = (i / max) * (i / max);
+            float stroke = 120f * mul;
+            float rr = (r + stroke * 2f * (1 - mul)) * fin;
+            if(camDst + camR < rr - 240f) break;
+            float a = 0.5f - i / (max * 2f);
+            Draw.z(Layer.fogOfWar - 1f);
+            Draw.blend(Blending.additive);
+            Draw.color(e.color);
+            Draw.alpha(a);
+            Lines.stroke(stroke);
+            Lines.circle(e.x, e.y, rr);
+            Draw.z(Layer.fogOfWar - 0.9f);
+            Draw.blend();
+            Draw.color(Color.black);
+            Draw.alpha(a * a * a * 8f);
+            Lines.circle(e.x, e.y, rr);
+        }
+    }),
+    shockwaveOrbCurrent = new Effect(55f, 100f, e -> {
+        rand.setSeed(e.id);
+        float mul = rand.range(1f);
+        rand.setSeed(e.id - 2);
+        float rot = rand.range(180f);
+        float max = 60f;
+        float time = 30f;
+        float size = tilesize * 0.35f;
+        Draw.blend(Blending.additive);
+        Draw.z(Layer.fogOfWar - 0.8f);
+        for(int i = 0; i < max; i++){
+            float delay = i / max * time;
+            float delayScale = delay / e.lifetime;
+            float duration = e.lifetime - time;
+            float prog = e.fin() > delayScale ? Mathf.clamp((duration - (e.lifetime * e.fin() - delay)) / duration) : 0;
+            if(prog <= 0) continue;
+            float angle = i / max * 180f;
+            float dx = Mathf.cosDeg(angle) * e.rotation;
+            float dy = Mathf.sinDeg(angle) * mul * e.rotation;
+            float px = e.x + dx * Mathf.cosDeg(rot) + dy * Mathf.cosDeg(rot + 90);
+            float py = e.y + dx * Mathf.sinDeg(rot) + dy * Mathf.sinDeg(rot + 90);
+            Draw.color(e.color.cpy().lerp(Color.white, 0.25f * prog));
+            Draw.alpha(20 * prog / max);
+            Fill.circle(px, py, size * prog * Mathf.sinDeg(angle));
+        }
+        Draw.blend();
+        Draw.color();
     }),
     annihilateInterrupt = new Effect(40f, e -> {
         color(Team.sharded.color.cpy().mul(1.5f), Team.sharded.color.cpy(), e.fin());

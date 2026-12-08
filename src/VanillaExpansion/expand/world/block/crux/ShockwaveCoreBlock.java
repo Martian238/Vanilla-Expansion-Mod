@@ -26,6 +26,7 @@ import mindustry.entities.Units;
 import mindustry.entities.effect.MultiEffect;
 import mindustry.entities.effect.SoundEffect;
 import mindustry.entities.effect.WaveEffect;
+import mindustry.entities.effect.WrapEffect;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Groups;
@@ -66,7 +67,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
     public Sound subChargeSound = Sounds.none;
     public float subChargeSoundDuration = 420f;
     public float subChargeVolumeFrom = 0f;
-    public float subChargeVolumeTo = 0.1f;
+    public float subChargeVolumeTo = 0.05f;
     public float subChargeVolumeGlobalFrom = 0f;
     public float subChargeVolumeGlobalTo = 0f;
     public boolean subChargeSlope = true;
@@ -102,6 +103,10 @@ public class ShockwaveCoreBlock extends CoreBlock {
     public float chargeEffect3Chance = 0.1f;
     public float selfHealPercent = 10;
     public TextureRegion screenEdgeRegion = new TextureRegion();
+    public TextureRegion circleSoftRegion = new TextureRegion();
+
+    public float darkOrbRadius = tilesize * 2f;
+
     public ShockwaveCoreBlock(String name) {
         super(name);
         clipSize = 80000f;
@@ -112,6 +117,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
         super.load();
         if(headless) return;
         drawer.load(this);
+        circleSoftRegion = Core.atlas.find("ve-circle-soft");
         Fi root = Vars.mods.getMod(VanillaExpansionMod.class).root;
         Fi fi = findPic(root, "shockwave-screen.png");
         if(fi == null){
@@ -138,13 +144,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 clip = sizeTo * 1.1f;
             }};
         }
-        public Effect shockwaveEffectGlobal = new MultiEffect(
-                shockwaveEffectGlobalPart(1f),
-                shockwaveEffectGlobalPart(0.7f),
-                shockwaveEffectGlobalPart(0.4f),
-                shockwaveEffectGlobalPart(0.2f),
-                shockwaveEffectGlobalPart(0.1f)
-        );
+        public Effect shockwaveEffectGlobal = CustomFx.shockwaveWave;
         private float screenEffectTimer = 0;
         private float shockwaveReleaseTimer = 0;
         private float screenEffectAlpha = 0;
@@ -177,11 +177,36 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 Draw.color();
                 Draw.blend();
             }
-
+            if(darkOrbRad > 0){
+                Draw.color(team.color.cpy().lerp(Color.white, 0.15f + 0.15f * Mathf.sin(Time.time / 5f)));
+                Draw.z(Layer.effect);
+                float ox = x + darkOrbRad / darkOrbRadius * (state.isPaused() ? 0 : Mathf.range(1.5f));
+                float oy = y + darkOrbRad / darkOrbRadius * (state.isPaused() ? 0 : Mathf.range(1.5f));
+                Fill.circle(ox, oy, darkOrbRad);
+                float max = 10;
+                Draw.z(Layer.fogOfWar - 0.9f);
+                Draw.color(Color.black);
+                for(int i = 0; i < max; i++){
+                    float r = darkOrbRad * 0.75f + darkOrbRad * 0.1f * (i / max);
+                    float a = Mathf.pow(1f - i / max, 2f);
+                    Draw.alpha(a);
+                    Fill.circle(ox, oy, r);
+                }
+                if(darkOrbShine > 0){
+                    Draw.color(team.color.cpy().lerp(Color.white, 0.5f * darkOrbShine));
+                    Draw.z(Layer.fogOfWar - 0.8f);
+                    Draw.blend(Blending.additive);
+                    Draw.rect(circleSoftRegion, x, y, darkOrbShine * 90 * tilesize, darkOrbShine * 2f * tilesize);
+                    Draw.rect(circleSoftRegion, x, y, darkOrbShine * 2f * tilesize, darkOrbShine * 30f * tilesize);
+                    Draw.blend();
+                }
+                Draw.color();
+            }
         }
         private float shockwaveWarmup = 0f, shockwaveCharge = 0f;
         private Vec2 corePos = new Vec2(x, y);
         private boolean finalCharged = false, startCharged = false;
+        private float darkOrbRad = 0, darkOrbShine = 0;
         @Override
         public void updateTile(){
             iframes -= delta();
@@ -199,8 +224,22 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 }else{
                     screenEffectAlpha = 1 - Mathf.clamp(((float) Math.sqrt(camD2) - shockD) / 400f);
                 }
+                if(!headless) Effect.shake(screenEffectAlpha * 8f, 10f, Core.camera.position);
             }
+            darkOrbRad = darkOrbShine = 0;
             if(enabled && !state.isEditor() && !(thrusterTime > 0)){
+                if(shockwaveCharge > 60f){
+                    if(shockwaveCharge < chargeDuration - finalCharge * 0.3f){
+                        float prog = (shockwaveCharge - 60f) / (chargeDuration - finalCharge * 0.3f - 60f);
+                        darkOrbRad = darkOrbRadius * (1 - (1 - prog) * (1 - prog));
+                        if(!headless && Mathf.chanceDelta(0.1)) CustomFx.shockwaveOrbCurrent.at(x, y, darkOrbRad * 1.3f + Mathf.random(-1f, 2f), team.color);
+                    }else{
+                        float prog = (shockwaveCharge - (chargeDuration - finalCharge * 0.3f)) / (finalCharge * 0.3f);
+                        darkOrbRad = darkOrbRadius * (1 - prog * prog * prog);
+                        float shine = Mathf.slope(Mathf.clamp(darkOrbRad * 1.15f, 0, darkOrbRadius) / darkOrbRadius);
+                        darkOrbShine = shine * shine;
+                    }
+                }
                 if(shockwaveWarmup < maxWarmup) {
                     shockwaveWarmup += delta();
                     if(shockwaveWarmup < 0) shockwaveWarmup = 0;
@@ -252,7 +291,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
         }
         public void chargeLine(float offset){
             if(headless) return;
-            float rot = Mathf.range(135f);
+            float rot = Mathf.range(270f);
             int len = Mathf.random(5, 30);
             float dr = rot / len;
             float sr = Mathf.range(180f);
@@ -278,9 +317,9 @@ public class ShockwaveCoreBlock extends CoreBlock {
             shockwaveSound.at(Core.camera.position, 1f, 2f);
             shockwaveSound.at(x, y, 1f, 4f);
             shockwaveEffect.at(x, y);
-            shockwaveEffectGlobal.at(x, y);
+            shockwaveEffectGlobal.at(x, y, 0f, team.color);
             shockwaveGroundEffect.at(x, y);
-            Effect.shake(shockwaveShake, shockwaveShake * 2.5f, x, y);
+            Effect.shake(shockwaveShake, shockwaveShake * 1.5f, x, y);
             Effect.shake(shockwaveShakeGlobal, shockwaveShakeGlobal * 5, Core.camera.position);
             if(selfHealPercent > 0 && health < block.health){
                 health += block.health * selfHealPercent / 100;
