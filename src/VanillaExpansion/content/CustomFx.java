@@ -86,13 +86,35 @@ public class CustomFx{
         }
         Lines.endLine();
     }).followParent(false).rotWithParent(false),
-        shieldBreakProjector = new Effect(40, e -> {
-            color(e.color);
-            stroke(3f * e.fout());
-            if(e.data instanceof ForceFieldAbility ab){Lines.poly(e.x, e.y, ab.sides, e.rotation + e.fin(), ab.rotation);return;
-            }else if(e.data instanceof TestPullRequestForceProjector ab){Lines.poly(e.x, e.y, ab.sides, e.rotation + e.fin(), ab.shieldRotation);return;}
-            Lines.poly(e.x, e.y, 6, e.rotation + e.fin());
-        }).followParent(true),
+    shockwaveLightning = new Effect(30f, 400f, e -> {
+        if(e.data instanceof Vec3 d){
+            float stroke = e.rotation;
+            float tx = d.x, ty = d.y, dst = Mathf.dst(e.x, e.y, tx, ty);
+            Tmp.v1.set(new Vec2(tx, ty)).sub(e.x, e.y).nor();
+            float normx = Tmp.v1.x, normy = Tmp.v1.y;
+            float range = d.z;
+            int links = Mathf.ceil(dst / range);
+            float spacing = dst / links;
+            Lines.stroke(stroke * e.fout());
+            Draw.color(Color.white, e.color, e.fin() * 0.75f + 0.25f);
+            Lines.beginLine();Lines.linePoint(e.x, e.y);
+            rand.setSeed(e.id);
+            for(int i = 0; i < links; i++){
+                float nx, ny;
+                if(i == links - 1){nx = tx;ny = ty;
+                }else{float len = (i + 1) * spacing;Tmp.v1.setToRandomDirection(rand).scl(range/2f);nx = e.x + normx * len + Tmp.v1.x;ny = e.y + normy * len + Tmp.v1.y;}
+                Lines.linePoint(nx, ny);
+            }
+            Lines.endLine();
+        }
+    }),
+    shieldBreakProjector = new Effect(40, e -> {
+        color(e.color);
+        stroke(3f * e.fout());
+        if(e.data instanceof ForceFieldAbility ab){Lines.poly(e.x, e.y, ab.sides, e.rotation + e.fin(), ab.rotation);return;
+        }else if(e.data instanceof TestPullRequestForceProjector ab){Lines.poly(e.x, e.y, ab.sides, e.rotation + e.fin(), ab.shieldRotation);return;}
+        Lines.poly(e.x, e.y, 6, e.rotation + e.fin());
+    }).followParent(true),
     shockwaveSparks = new Effect(75f, e -> {
         color(e.color);
         Lines.stroke(1.25f + 1.25f*e.fout());

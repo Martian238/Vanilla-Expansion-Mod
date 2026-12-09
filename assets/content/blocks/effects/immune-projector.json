@@ -1,0 +1,34 @@
+{
+  "requirements": [ "aluminium/50","silicon/70","silicide/20" ],
+  "researchCostMultiplier": 0.1,
+  "consumes": {
+    "power": 2.5
+  },
+  "radius": 160,
+  "research": {
+    "parent": "menderator",
+    "objectives": [
+      {
+        "type": "OnSector",
+        "preset": "volcanic-top"
+      }
+    ]
+  },
+  "armor": 4,
+  "clipSize": 160,
+  "size": 2,
+  "shownPlanets": [ "cyclant","phoon","maress","thavina" ],
+  "plans": {
+    "ve-silicide-wall": [ "ve-blown","ve-fusing" ],
+    "ve-aluminium-wall": [ "ve-dusty" ],
+    "ve-ferrum-wall": [ "freezing","ve-frozen" ],
+    "ve-tantalum-wall": [ "corroded" ]
+  },
+  "category": "effect",
+  "activateSound": "si2LightswitchActivate",
+  "deactivateSound": "si2LightswitchDeactivate",
+  "inputSound": "si2LightswitchAddLight",
+  "outputSound": "si2LightswitchRemoveLight",
+  "activeSound": "si2LightswitchActive",
+  "nonactiveSound": "si2LightswitchNonactive"
+}

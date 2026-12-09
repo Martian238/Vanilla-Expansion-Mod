@@ -19,8 +19,11 @@ import arc.struct.Seq;
 import arc.util.Log;
 import arc.util.Nullable;
 import arc.util.Time;
+import arc.util.io.Reads;
+import arc.util.io.Writes;
 import mindustry.Vars;
 import mindustry.content.Fx;
+import mindustry.entities.Damage;
 import mindustry.entities.Effect;
 import mindustry.entities.Units;
 import mindustry.entities.effect.MultiEffect;
@@ -66,10 +69,10 @@ public class ShockwaveCoreBlock extends CoreBlock {
     public float chargeVolumeGlobalTo = 0.2f;
     public Sound subChargeSound = Sounds.none;
     public float subChargeSoundDuration = 420f;
-    public float subChargeVolumeFrom = 0f;
-    public float subChargeVolumeTo = 0.05f;
-    public float subChargeVolumeGlobalFrom = 0f;
-    public float subChargeVolumeGlobalTo = 0f;
+    public float subChargeVolumeFrom = 1f;
+    public float subChargeVolumeTo = 1f;
+    public float subChargeVolumeGlobalFrom = 0.011f;
+    public float subChargeVolumeGlobalTo = 0.011f;
     public boolean subChargeSlope = true;
     public Sound startChargeSound = Sounds.none;
     public float startChargeVolume = 0.7f;
@@ -104,12 +107,13 @@ public class ShockwaveCoreBlock extends CoreBlock {
     public float selfHealPercent = 10;
     public TextureRegion screenEdgeRegion = new TextureRegion();
     public TextureRegion circleSoftRegion = new TextureRegion();
-
     public float darkOrbRadius = tilesize * 2f;
+    public Sound waveWindSound = Sounds.none;
 
     public ShockwaveCoreBlock(String name) {
         super(name);
         clipSize = 80000f;
+        autoResetEnabled = false;
     }
     public DrawBlock drawer = new DrawDefault();
     @Override
@@ -194,6 +198,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 }
                 if(darkOrbShine > 0){
                     Draw.color(team.color.cpy().lerp(Color.white, 0.5f * darkOrbShine));
+                    Draw.alpha(darkOrbShine);
                     Draw.z(Layer.fogOfWar - 0.8f);
                     Draw.blend(Blending.additive);
                     Draw.rect(circleSoftRegion, x, y, darkOrbShine * 90 * tilesize, darkOrbShine * 2f * tilesize);
@@ -201,6 +206,11 @@ public class ShockwaveCoreBlock extends CoreBlock {
                     Draw.blend();
                 }
                 Draw.color();
+            }
+            if(shockwaveWarmup > 0){
+                float shadowProg = Mathf.clamp(shockwaveWarmup / maxWarmup);
+                Draw.z(Layer.debris);
+                Drawf.squareShadow(x, y, size * tilesize * 2.2f, shadowProg);
             }
         }
         private float shockwaveWarmup = 0f, shockwaveCharge = 0f;
@@ -224,7 +234,15 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 }else{
                     screenEffectAlpha = 1 - Mathf.clamp(((float) Math.sqrt(camD2) - shockD) / 400f);
                 }
-                if(!headless) Effect.shake(screenEffectAlpha * 8f, 10f, Core.camera.position);
+                if(!headless) {
+                    float camD = (float) Math.sqrt(camD2);
+                    float cos = (Core.camera.position.x - x) / camD;
+                    float sin = (Core.camera.position.y - y) / camD;
+                    float sx = x + cos * shockD;
+                    float sy = y + sin * shockD;
+                    Effect.shake(screenEffectAlpha * 8f, 10f, Core.camera.position);
+                    Vars.control.sound.loop(waveWindSound, new Vec2(sx, sy), 0.5f, 0.6f + Mathf.clamp((camD - shockD) / 4000f, -0.1f, 0.1f));
+                }
             }
             darkOrbRad = darkOrbShine = 0;
             if(enabled && !state.isEditor() && !(thrusterTime > 0)){
@@ -232,11 +250,23 @@ public class ShockwaveCoreBlock extends CoreBlock {
                     if(shockwaveCharge < chargeDuration - finalCharge * 0.3f){
                         float prog = (shockwaveCharge - 60f) / (chargeDuration - finalCharge * 0.3f - 60f);
                         darkOrbRad = darkOrbRadius * (1 - (1 - prog) * (1 - prog));
-                        if(!headless && Mathf.chanceDelta(0.1)) CustomFx.shockwaveOrbCurrent.at(x, y, darkOrbRad * 1.3f + Mathf.random(-1f, 2f), team.color);
+                        if(!headless) {
+                            if (Mathf.chanceDelta(0.1)) CustomFx.shockwaveOrbCurrent.at(x, y, darkOrbRad * 1.3f + Mathf.random(-1f, 2f), team.color);
+                            if (Mathf.chanceDelta(Mathf.sinDeg(prog * prog * 180f) * 0.2f)) {
+                                float randP = Mathf.random(4 * tilesize, 15 * tilesize);
+                                float randRot = Mathf.range(180f);
+                                float lx = x + Mathf.cosDeg(randRot) * randP;
+                                float ly = y + Mathf.sinDeg(randRot) * randP;
+                                CustomFx.shockwaveLightning.at(x, y, prog * 5, team.color, new Vec3(lx, ly, Mathf.random(8, 16) + prog * 8));
+                                CustomFx.shockwaveSparksSmall.at(lx, ly, randRot, team.color);
+                                Effect.shake(prog * 3f, 6f, lx, ly);
+                                Damage.damage(team, lx, ly, prog * 3 * tilesize, Mathf.ceil(300 * prog), false, true);
+                            }
+                        }
                     }else{
                         float prog = (shockwaveCharge - (chargeDuration - finalCharge * 0.3f)) / (finalCharge * 0.3f);
                         darkOrbRad = darkOrbRadius * (1 - prog * prog * prog);
-                        float shine = Mathf.slope(Mathf.clamp(darkOrbRad * 1.15f, 0, darkOrbRadius) / darkOrbRadius);
+                        float shine = Mathf.sinDeg(Mathf.clamp(prog * 1.25f - 0.25f) * 180f);
                         darkOrbShine = shine * shine;
                     }
                 }
@@ -278,7 +308,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
                     if(!headless) Vars.control.sound.loop(chargeSound, Mathf.lerp(chargeVolumeGlobalFrom, chargeVolumeGlobalTo, Mathf.clamp((shockwaveCharge - chargeDuration + chargeSoundDuration) / chargeSoundDuration) * Mathf.clamp((shockwaveCharge - chargeDuration + chargeSoundDuration) / chargeSoundDuration) * Mathf.clamp((shockwaveCharge - chargeDuration + chargeSoundDuration) / chargeSoundDuration)));
                     float subProgress = Mathf.clamp((shockwaveCharge - chargeDuration + subChargeSoundDuration) / subChargeSoundDuration);
                     float subProgressGlobal = Mathf.clamp((shockwaveCharge - chargeDuration + subChargeSoundDuration) / subChargeSoundDuration) * Mathf.clamp((shockwaveCharge - chargeDuration + subChargeSoundDuration) / subChargeSoundDuration) * Mathf.clamp((shockwaveCharge - chargeDuration + subChargeSoundDuration) / subChargeSoundDuration);
-                    if(!headless) Vars.control.sound.loop(subChargeSound, corePos, Mathf.lerp(subChargeVolumeFrom, subChargeVolumeTo, subProgress * (subChargeSlope ? 4f * (1f - subProgress) : 1f)));
+                    if(!headless) Vars.control.sound.loop(subChargeSound, corePos, Mathf.lerp(subChargeVolumeFrom, subChargeVolumeTo, subProgress * (subChargeSlope ? 4f * (1f - subProgress) : 1f)), 1f);
                     if(!headless) Vars.control.sound.loop(subChargeSound, Mathf.lerp(subChargeVolumeGlobalFrom, subChargeVolumeGlobalTo, subProgressGlobal * (subChargeSlope ? 4f * (1f - subProgressGlobal) : 1f)));
                 }
             }else{
@@ -287,6 +317,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
                     if(shockwaveWarmup > maxWarmup) shockwaveWarmup = maxWarmup;
                 }
                 shockwaveCharge = 0f;
+                justReleased = false;
             }
         }
         public void chargeLine(float offset){
@@ -312,6 +343,47 @@ public class ShockwaveCoreBlock extends CoreBlock {
             }
         }
 
+        public boolean justReleased = false;
+        public float getProgress(){
+            return !enabled ? 0 : (shockwaveCharge >= 0 ? shockwaveCharge / chargeDuration : shockwaveCharge / shockwaveDuration);
+        }
+        public void turnOff(){
+            enabled = false;
+        }
+        public void turnOn(){
+            enabled = true;
+        }
+        public boolean getReleased(){
+            return justReleased && shockwaveCharge > -shockwaveDuration * 0.1f;
+        }
+        @Override
+        public byte version(){
+            return 3;
+        }
+        @Override
+        public void write(Writes write){
+            super.write(write);
+            write.bool(enabled);
+            write.f(shockwaveWarmup);
+            write.f(shockwaveCharge);
+            write.bool(justReleased);
+            write.bool(startCharged);
+            write.bool(finalCharged);
+            write.f(shockwaveReleaseTimer);
+        }
+        @Override
+        public void read(Reads read, byte revision){
+            super.read(read, revision);
+            if(revision >= 3){
+                enabled = read.bool();
+                shockwaveWarmup = read.f();
+                shockwaveCharge = read.f();
+                justReleased = read.bool();
+                startCharged = read.bool();
+                finalCharged = read.bool();
+                shockwaveReleaseTimer = read.f();
+            }
+        }
 
         public void shockwaveRelease(){
             shockwaveSound.at(Core.camera.position, 1f, 2f);
@@ -330,6 +402,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
             shockwaveDamageNew();
             dustEffectsNew();
             squareEffectsNew();
+            justReleased = true;
         }
         public void dustEffectsNew(){
             if(headless) return;
@@ -430,10 +503,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
         //最大阻敌墙庇护距离
         private float maxBlockingWallDistance = 3 * blockingWallRange * tilesize;
 
-        private final boolean debug = true;
-        private void log(String m){
-            if(debug) Log.info(m);
-        }
+
 
         public void detectBaseShields(){
             //添加护盾投影仪
@@ -484,20 +554,46 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 Time.run(getDelay(d), () -> {
                     //log(b.block.localizedName + " damaging as BaseShield");
                     if(b.dead()) return;
-                    b.damagePierce(Math.min(bs.health * 0.5f, bs.health * 0.1f + 5000f * Mathf.clamp(1 - d / actualRange)));
+                    float damage = Math.min(bs.health * 0.5f, bs.health * 0.1f + 5000f * Mathf.clamp(1 - d / actualRange));
                     if(headless) return;
-                    WaveEffect blockEffect = new WaveEffect(){{
-                        sides = bs.sides;
-                        sizeFrom = bs.radius;
-                        sizeTo = bs.radius * 1.25f + tilesize;
-                        strokeFrom = Math.min(8f, 4f * bs.radius / 14);
-                        strokeTo = 0f;
-                        colorFrom = colorTo = b.team.color;
-                        clip = bs.radius * 2;
-                        lifetime = 90f;
-                    }};
-                    blockEffect.at(b.x, b.y);
-                    hitBlockSound.at(b.x, b.y);
+                    if(b.health >= damage) {
+                        WaveEffect blockEffect = new WaveEffect() {{
+                            sides = bs.sides;
+                            sizeFrom = bs.radius;
+                            sizeTo = bs.radius * 1.25f + tilesize;
+                            strokeFrom = Math.min(8f, 4f * bs.radius / 14);
+                            strokeTo = 0f;
+                            colorFrom = colorTo = b.team.color;
+                            clip = bs.radius * 2;
+                            lifetime = 90f;
+                        }};
+                        blockEffect.at(b.x, b.y);
+                        hitBlockSound.at(b.x, b.y);
+                        Sounds.shieldHit.at(b.x, b.y);
+                    }else{
+                        WaveEffect blockFailEffect = new WaveEffect() {{
+                            sides = bs.sides;
+                            sizeFrom = bs.radius;
+                            sizeTo = bs.radius * 1.25f + tilesize;
+                            strokeFrom = Math.min(8f, 4f * bs.radius / 14);
+                            strokeTo = 0f;
+                            colorFrom = colorTo = team.color;
+                            clip = bs.radius * 2;
+                            lifetime = 90f;
+                        }};
+                        blockFailEffect.at(b.x, b.y);
+                        hitBlockEffect.at(b.x, b.y, 0f, team.color);
+                        hitBlockSplashEffect.at(b.x, b.y, Mathf.radiansToDegrees * Mathf.atan2(b.x - x, b.y - y), team.color, b.block.size * tilesize + tilesize);
+                        Effect.shake(Math.min(16f, b.block.size * 2), 30f, b.x, b.y);
+                        hitBlockSound.at(b.x, b.y);
+                        if(isBlockingWall(bs)){
+                            Sounds.shieldBreakSmall.at(b.x, b.y, 1f, 0.5f);
+                        }else{
+                            Fx.massiveExplosion.at(b.x, b.y);
+                            Sounds.shieldBreak.at(b.x, b.y);
+                        }
+                    }
+                    b.damagePierce(damage);
                 });
             }else{
                 //log("target is an ordinary building");

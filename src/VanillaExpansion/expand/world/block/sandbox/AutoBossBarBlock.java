@@ -341,8 +341,8 @@ public class AutoBossBarBlock extends Block {
             }
             float h = camW * scale * 0.0246f; //camH * 0.0246f;
             float thick = camW * 0.0025f;
-            float b1w = w - thick * 1.5f;
-            float b1h = h - thick * 1.5f;
+            float b1w = w - thick * 1f;
+            float b1h = h - thick * 1f;
             if(shake && !state.isPaused()){
                 float shakeMagBase = h * 4f;
                 if(shakeTimer > 0f){

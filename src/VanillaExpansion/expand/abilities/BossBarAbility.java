@@ -184,8 +184,8 @@ public class BossBarAbility extends Ability {
         }
         float h = camW * scale * 0.0246f; //camH * 0.0246f;
         float thick = camW * 0.0025f;
-        float b1w = w - thick * 1.5f;
-        float b1h = h - thick * 1.5f;
+        float b1w = w - thick * 1f;
+        float b1h = h - thick * 1f;
         if(shake && !Vars.state.isPaused()){
             float shakeMagBase = h * 4f;
             if(shakeTimer > 0f){
@@ -237,8 +237,8 @@ public class BossBarAbility extends Ability {
         if(subBar){
             float b2dy = h;
             float b2fh = h * 0.45f;
-            float b2h = h * 0.45f - thick * 1.5f;
-            float b2w = w - thick * 1.5f;
+            float b2h = h * 0.45f - thick * 1f;
+            float b2w = w - thick * 1f;
             Draw.color(black);
             Draw.alpha(0.5f);
             Fill.rect(x, y - b2dy, w, b2fh);

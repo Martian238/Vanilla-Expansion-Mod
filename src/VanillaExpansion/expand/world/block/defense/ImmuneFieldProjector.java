@@ -1,6 +1,7 @@
 package VanillaExpansion.expand.world.block.defense;
 import arc.Core;
 import arc.audio.Sound;
+import arc.graphics.Blending;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Lines;
@@ -58,11 +59,24 @@ public class ImmuneFieldProjector extends PayloadBlock {
     public Sound deactivateSound = Sounds.none;
     public Sound inputSound = Sounds.none;
     public Sound outputSound = Sounds.none;
+    public float soundVolume = 0.5f;
     public Sound activeSound = Sounds.none;
-    public float activeSoundVolume = 0.1f;
+    public float activeSoundVolume = 0.02f;
     public Sound nonactiveSound = Sounds.none;
-    public float nonactiveSoundVolume = 0.1f;
+    public float nonactiveSoundVolume = 0.02f;
+    public boolean drawUnitAffected = false;
     public ObjectMap<Block, Seq<StatusEffect>> plans = new ObjectMap<>();
+
+    public TextureRegion glowRegion = new TextureRegion();
+    public TextureRegion topRegion = new TextureRegion();
+
+    @Override
+    public void load() {
+        super.load();
+        if(headless) return;
+        glowRegion = Core.atlas.find(name + "-glow");
+        topRegion = Core.atlas.find(name + "-top");
+    }
 
     @Override
     public void drawPlace(int x, int y, int rotation, boolean valid){
@@ -166,7 +180,7 @@ public class ImmuneFieldProjector extends PayloadBlock {
             super.updateTile();
             if (fieldActive()) {
                 if (!wasActive && !headless) {
-                    activateSound.at(x, y);
+                    activateSound.at(x, y, 1f, soundVolume);
                 }
                 wasActive = true;
                 timer += Time.delta;
@@ -179,7 +193,7 @@ public class ImmuneFieldProjector extends PayloadBlock {
                 }
                 if(foundUnits){
                     currentImmunities = getImmunities();
-                    affectUnits.clear();
+                    if(drawUnitAffected) affectUnits.clear();
                     Units.nearby(team, x - actualRad, y - actualRad, actualRad * 2, actualRad * 2, unit -> {
                         float d = Mathf.dst(unit.x, unit.y, x, y);
                         if(d <= actualRad - unit.hitSize / 2){
@@ -191,7 +205,7 @@ public class ImmuneFieldProjector extends PayloadBlock {
                                     if(unit.hasEffect(e)) unit.unapply(e);
                                 }
                             }
-                            affectUnits.add(unit);
+                            if(drawUnitAffected) affectUnits.add(unit);
                             if(pullForce > 0) {
                                 float extra = d - (actualRad - unit.hitSize / 2 - pullRadius);
                                 if (extra > 0) {
@@ -210,7 +224,7 @@ public class ImmuneFieldProjector extends PayloadBlock {
                 }
             } else {
                 if (wasActive && !headless) {
-                    deactivateSound.at(x, y);
+                    deactivateSound.at(x, y, 1f, soundVolume);
                 }
                 wasActive = false;
                 actualRad = Mathf.approachDelta(actualRad, 0, 0.1f + 0.1f * Math.abs(actualRad));
@@ -223,13 +237,13 @@ public class ImmuneFieldProjector extends PayloadBlock {
             }
             if(payload != null && !hadPayload){
                 if(!headless){
-                    inputSound.at(x, y);
+                    inputSound.at(x, y, 1f, soundVolume);
                 }
                 hadPayload = true;
             }
             if(payload == null && hadPayload){
                 if(!headless) {
-                    outputSound.at(x, y);
+                    outputSound.at(x, y, 1f, soundVolume);
                 }
                 hadPayload = false;
             }
@@ -253,13 +267,26 @@ public class ImmuneFieldProjector extends PayloadBlock {
                 }
             }
             Lines.stroke(1.5f);
+            if(hadPayload) {
+                Draw.color(Pal.powerLight);
+                Draw.blend(Blending.additive);
+                Draw.z(Layer.blockBuilding + 1f);
+                float prog = Mathf.clamp(actualRad / radius);
+                Draw.alpha(prog * 0.5f);
+                Draw.rect(glowRegion, x, y);
+                Draw.rect(topRegion, x, y);
+                Draw.alpha(Mathf.clamp(Mathf.sin(Time.time / 15f) * 0.5f + 0.5f - prog) * 0.25f);
+                Draw.rect(topRegion, x, y);
+                Draw.blend();
+                Drawf.light(x, y, 0.5f * tilesize, Draw.getColor(), 0.25f);
+            }
             Draw.color(team.color);
             Draw.z(Layer.effect);
             float fra = 0.25f * Mathf.clamp((actualRad - size * tilesize / 2f) / (radius - size * tilesize / 2f));
             Lines.arc(x, y, actualRad, fra, Time.time);
             Lines.arc(x, y, actualRad, fra, Time.time + 120f);
             Lines.arc(x, y, actualRad, fra, Time.time - 120f);
-            if(wasActive){
+            if(wasActive && drawUnitAffected){
                 for(Unit u : affectUnits){
                     Lines.arc(u.x, u.y, u.hitSize * 1.25f, 0.33f, Time.time * 2f);
                     Lines.arc(u.x, u.y, u.hitSize * 1.25f, 0.33f, Time.time * 2f + 180f);
