@@ -47,6 +47,7 @@ public class AmmoUnitType extends UnitType {
     public Color ammoBarColor = Color.valueOf("f4c55a");
     public float ammoBarFrameThickness = 0.5f;
     public float changeDisplayTime = 240f;
+    public float defaultAmmoAmount = -1;
 
     @Override
     public void setStats(){

@@ -60,7 +60,7 @@ public class AmmoLegsUnit extends LegsUnit {
         super.update();
         if(typeAmmo() == null) return;
         if(!initialized){
-            ammoAmount = typeAmmo().maxAmmo;
+            ammoAmount = typeAmmo().defaultAmmoAmount >= 0 ? Math.min(typeAmmo().defaultAmmoAmount, maxAmmo()) : maxAmmo();
             initialized = true;
         }
         if(displayTimer > 0) displayTimer -= Time.delta;

@@ -97,6 +97,9 @@ public class MultiCrafter extends HeatCrafter {
     public float productOffset = tilesize;
     public TextureRegion productPowerRegion = new TextureRegion();
     public TextureRegion productHeatRegion = new TextureRegion();
+    public TextureRegion productShadowRegion = new TextureRegion();
+    public Color productBaseColor1 = Color.valueOf("323232");
+    public Color productBaseColor2 = Color.valueOf("424242");
 
 
     public MultiCrafter(String name) {
@@ -501,6 +504,8 @@ public class MultiCrafter extends HeatCrafter {
 
             TechTree.all.add(node);
         }
+
+        if(!headless) productShadowRegion = Core.atlas.find("ve-circle-soft");
     }
 
 
@@ -2033,10 +2038,17 @@ public class MultiCrafter extends HeatCrafter {
             }
             float camSize = Math.max(Core.camera.width, Core.camera.height);
             float iconSize = Math.min(2f * tilesize, camSize * (194f / 3072f) * (Vars.mobile ? 2f : 1f));
-            float iconRingThick = iconSize * (12f / 194f);
+            float iconRingThick = iconSize * 0.04f;
             float iconY = y - productOffset;
             Color iconColor = team.color;
-            float iconRegionSize = (iconSize - 1.25f * iconRingThick) / 1.415f;
+            float iconRegionSize = (iconSize - 2 * iconRingThick) / 1.415f;
+            float innerBaseSize = iconSize * (77f / 100f);
+
+            float shadowSize = iconSize * 1.25f;
+            float iconR = iconSize * 0.5f;
+            float innerR = innerBaseSize / 2f;
+            float innerStroke = iconSize * 0.02f;
+            float colorStroke = (iconSize - iconRingThick) * 0.5f;
             if(lastRunningRecipe.shownProduct != null && lastRunningRecipe.showProduct){
                 TextureRegion icon = lastRunningRecipe.shownProduct.uiIcon;
                 if(lastRunningRecipe.shownProduct instanceof Item i){
@@ -2047,11 +2059,23 @@ public class MultiCrafter extends HeatCrafter {
 
                 Draw.z(Layer.overlayUI - 0.01f);
                 Draw.alpha(1f);
-                Draw.color(Pal.darkestGray);
-                Fill.circle(x, iconY, iconSize / 2f);
-                Lines.stroke(iconRingThick * 0.75f);
+                //阴影
+                Draw.color(Color.black);
+                Draw.rect(productShadowRegion, x, iconY, shadowSize, shadowSize);
+                Draw.rect(productShadowRegion, x, iconY, shadowSize, shadowSize);
+                //背景灰圆形
+                Draw.color(productBaseColor1);
+                Fill.circle(x, iconY, iconR);
+                Draw.color(productBaseColor2);
+                Fill.circle(x, iconY, innerR);
+                //细分界线
+                Draw.color(Color.black);
+                Lines.stroke(innerStroke);
+                Lines.poly(x, iconY, 30, innerR, 0f);
+                //彩色轮廓
                 Draw.color(iconColor);
-                Lines.poly(x, iconY, 24, (iconSize - 1.75f * iconRingThick) / 2f, 0f);
+                Lines.stroke(iconRingThick);
+                Lines.poly(x, iconY, 30, colorStroke, 0f);
                 Draw.color();
                 Draw.rect(icon, x, iconY, iconRegionSize, iconRegionSize);
             }else if(lastRunningRecipe.showPower || lastRunningRecipe.showHeat){
@@ -2065,15 +2089,27 @@ public class MultiCrafter extends HeatCrafter {
                 }
                 Draw.z(Layer.overlayUI - 0.01f);
                 Draw.alpha(1f);
-                Draw.color(Pal.darkestGray);
-                Fill.circle(x, iconY, iconSize / 2f);
-                Lines.stroke(iconRingThick * 0.75f);
+                //阴影
+                Draw.color(Color.black);
+                Draw.rect(productShadowRegion, x, iconY, shadowSize, shadowSize);
+                Draw.rect(productShadowRegion, x, iconY, shadowSize, shadowSize);
+                //背景灰圆形
+                Draw.color(productBaseColor1);
+                Fill.circle(x, iconY, iconR);
+                Draw.color(productBaseColor2);
+                Fill.circle(x, iconY, innerR);
+                //细分界线
+                Draw.color(Color.black);
+                Lines.stroke(innerStroke);
+                Lines.poly(x, iconY, 30, innerR, 0f);
+                //彩色轮廓
                 Draw.color(iconColor);
-                Lines.poly(x, iconY, 24, (iconSize - 1.75f * iconRingThick) / 2f, 0f);
+                Lines.stroke(iconRingThick);
+                Lines.poly(x, iconY, 30, colorStroke, 0f);
                 if(lastRunningRecipe.showHeat){
                     float timer = (Time.time % 60f) / 60f;
                     Draw.color(Color.red.cpy().lerp(Color.white.cpy(), timer));
-                    Lines.arc(x, iconY, (iconSize - 1.75f * iconRingThick) / 2f, 1f - timer, rotation * 90f - (1f - timer) * 180f);
+                    Lines.arc(x, iconY, colorStroke, 1f - timer, rotation * 90f - (1f - timer) * 180f);
                     Draw.color(Color.red);
                     Draw.alpha(0.5f);
                     Draw.rect(productHeatRegion, x, iconY, iconRegionSize, iconRegionSize);
