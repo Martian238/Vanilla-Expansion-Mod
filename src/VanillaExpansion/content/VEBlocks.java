@@ -41,6 +41,7 @@ public class VEBlocks {
     public static DebugBlock debug;
 
     public static void load(){
+        /*
         oreIron = new OreBlock(VEItems.iron){{variants = 3;}};
         oreUranium = new OreBlock(VEItems.uranium){{variants = 3;}};
         oreManganese = new OreBlock(VEItems.manganese){{variants = 3;}};
@@ -174,6 +175,7 @@ public class VEBlocks {
             invert = true;
             shownPlanets = ObjectSet.with(VEPlanets.proxima);
         }};
+        */
         /*
         test16Dir = new SixteenDirectionBlock("test-16dir"){{
             requirements(Category.distribution, ItemStack.with(Items.copper, 1));
