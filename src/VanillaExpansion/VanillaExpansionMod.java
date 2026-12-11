@@ -37,6 +37,7 @@ import java.util.Arrays;
 
 import static mindustry.Vars.*;
 public class VanillaExpansionMod extends Mod {
+    public static Fi modRoot;
     private final boolean textTest = false;
     public static HotbarUI HotbarUI = new HotbarUI();
     public static MultiCrafterPayloadFragment payloadFragment;
@@ -160,6 +161,7 @@ public class VanillaExpansionMod extends Mod {
     }
     @Override
     public void loadContent(){
+        modRoot = Vars.mods.getMod(VanillaExpansionMod.class).root;
         EntityRegister.load();
         RectangleBlock.registerRectangleTile();
         VEShaders.load();

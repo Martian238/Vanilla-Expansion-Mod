@@ -122,7 +122,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
         if(headless) return;
         drawer.load(this);
         circleSoftRegion = Core.atlas.find("ve-circle-soft");
-        Fi root = Vars.mods.getMod(VanillaExpansionMod.class).root;
+        Fi root = VanillaExpansionMod.modRoot;
         Fi fi = findPic(root, "shockwave-screen.png");
         if(fi == null){
             fi = Core.files.internal("titles/shockwave-screen.png");
