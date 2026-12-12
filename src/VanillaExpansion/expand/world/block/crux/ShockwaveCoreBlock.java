@@ -109,6 +109,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
     public TextureRegion circleSoftRegion = new TextureRegion();
     public float darkOrbRadius = tilesize * 2f;
     public Sound waveWindSound = Sounds.none;
+    private boolean screenEdgeLoaded = false;
 
     public ShockwaveCoreBlock(String name) {
         super(name);
@@ -122,14 +123,16 @@ public class ShockwaveCoreBlock extends CoreBlock {
         if(headless) return;
         drawer.load(this);
         circleSoftRegion = Core.atlas.find("ve-circle-soft");
+    }
+    public void ESEL(){
+        if(headless || screenEdgeLoaded) return;
+        screenEdgeLoaded = true;
         Fi root = VanillaExpansionMod.modRoot;
         Fi fi = findPic(root, "shockwave-screen.png");
-        if(fi == null){
-            fi = Core.files.internal("titles/shockwave-screen.png");
-        }
-        if(fi != null && fi.exists()) {
-            Texture regionFi = new Texture(fi);
-            screenEdgeRegion = new TextureRegion(regionFi);
+        if(fi == null) fi = Core.files.internal("titles/shockwave-screen.png");
+        if(fi != null && fi.exists()){
+            Texture tex = new Texture(fi);
+            screenEdgeRegion = new TextureRegion(tex);
         }
     }
     public class ShockwaveCoreBuild extends CoreBuild implements LaunchAnimator{
@@ -155,6 +158,7 @@ public class ShockwaveCoreBlock extends CoreBlock {
         @Override
         public void draw(){
             if(headless) return;
+            ESEL();
             drawer.draw(this);
             if(thrusterTime > 0){
                 float frame = thrusterTime;
