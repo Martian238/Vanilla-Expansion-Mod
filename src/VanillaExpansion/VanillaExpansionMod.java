@@ -2,6 +2,7 @@ package VanillaExpansion;
 
 import VanillaExpansion.content.*;
 import VanillaExpansion.effects.OneBitRenderer;
+import VanillaExpansion.expand.abilities.WarpAbility;
 import VanillaExpansion.expand.graphics.LensShockwaveFX;
 import VanillaExpansion.expand.graphics.VECacheLayer;
 import VanillaExpansion.expand.graphics.VEShaders;
@@ -43,9 +44,9 @@ public class VanillaExpansionMod extends Mod {
     public static MultiCrafterPayloadFragment payloadFragment;
     @Override
     public void init() {
-        // 缆车包裹网络：全局更新/绘制、掉落包裹点击与多人同步包
+        mindustry.net.Net.registerPacket(WarpAbility.WarpRequestPacket::new);
+        mindustry.net.Net.registerPacket(WarpAbility.WarpEffectPacket::new);
         ParcelNetwork.register();
-
         LensShockwaveFX.init();
         Events.on(EventType.ClientLoadEvent.class, e -> {
             if(!Vars.mobile){
