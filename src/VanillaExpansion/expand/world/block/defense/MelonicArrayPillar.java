@@ -46,11 +46,11 @@ public class MelonicArrayPillar extends PowerTurret {
         }
         boolean bo = false;
         for(Building b : Groups.build){
-            if(Objects.equals(b.block.name, this.name)){
+            if(Objects.equals(b.block.name, this.name)) {
                 if (!headless) {
                     Draw.z(Layer.buildBeam);
+                    Draw.color(Color.valueOf("e44646"));
                 }
-                Draw.color(Color.valueOf("e44646"));
                 Draw.alpha(0.5f);
                 Lines.stroke(2f);
                 Lines.circle(b.tile.worldx() + offset, b.tile.worldy() + offset, minDistance - tilesize / 2f);

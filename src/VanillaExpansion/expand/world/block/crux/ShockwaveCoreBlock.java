@@ -157,7 +157,6 @@ public class ShockwaveCoreBlock extends CoreBlock {
         private float screenEffectAlpha = 0;
         @Override
         public void draw(){
-            if(headless) return;
             ESEL();
             drawer.draw(this);
             if(thrusterTime > 0){
@@ -180,8 +179,10 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 Draw.alpha(screenEffectAlpha * screenEffectAlpha * 0.7f);
                 Draw.z(Layer.endPixeled - 1f);
                 Draw.blend(Blending.additive);
-                Draw.rect(screenEdgeRegion, Core.camera.position.x, Core.camera.position.y,
-                        Core.camera.width, Core.camera.height);
+                if (!headless) {
+                    Draw.rect(screenEdgeRegion, Core.camera.position.x, Core.camera.position.y,
+                            Core.camera.width, Core.camera.height);
+                }
                 Draw.color();
                 Draw.blend();
             }
