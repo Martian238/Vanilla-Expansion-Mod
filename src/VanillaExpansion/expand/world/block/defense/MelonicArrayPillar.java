@@ -50,14 +50,14 @@ public class MelonicArrayPillar extends PowerTurret {
                 if (!headless) {
                     Draw.z(Layer.buildBeam);
                     Draw.color(Color.valueOf("e44646"));
-                }
-                Draw.alpha(0.5f);
-                Lines.stroke(2f);
-                Lines.circle(b.tile.worldx() + offset, b.tile.worldy() + offset, minDistance - tilesize / 2f);
-                if(getDistance(b.tile.worldx(), b.tile.worldy(), tile.worldx(), tile.worldy()) < minDistance){
+                    Draw.alpha(0.5f);
                     Lines.stroke(2f);
-                    Lines.line(tile.worldx() + offset, tile.worldy() + offset, b.tile.worldx() + offset, b.tile.worldy() + offset);
-                    bo = true;
+                    Lines.circle(b.tile.worldx() + offset, b.tile.worldy() + offset, minDistance - tilesize / 2f);
+                    if (getDistance(b.tile.worldx(), b.tile.worldy(), tile.worldx(), tile.worldy()) < minDistance) {
+                        Lines.stroke(2f);
+                        Lines.line(tile.worldx() + offset, tile.worldy() + offset, b.tile.worldx() + offset, b.tile.worldy() + offset);
+                        bo = true;
+                    }
                 }
             }
         }
