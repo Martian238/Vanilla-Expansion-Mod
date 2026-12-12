@@ -58,6 +58,7 @@ public class HyperSpawnUnit extends UnitEntity {
         }
         timer += Time.delta;
         if(controlCamera && !VESettings.getBool("ve-skip-cutscene")) {
+            if(headless) return;
             control.input.logicCutscene = true;
             control.input.logicCamPan = new Vec2(camX, camY);
             control.input.logicCamSpeed = camSpeed;
