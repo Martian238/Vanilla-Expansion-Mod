@@ -229,16 +229,19 @@ public class ShockwaveCoreBlock extends CoreBlock {
             screenEffectAlpha = 0;
             shockwaveReleaseTimer += delta();
             if(screenEffectTimer > 0) {
-                float camD2 = Mathf.dst2(x, y, Core.camera.position.x, Core.camera.position.y);
+                float camD2 = 0;
+                if (!headless) {
+                    camD2 = Mathf.dst2(x, y, Core.camera.position.x, Core.camera.position.y);
+                }
                 float shockD = 400f * (shockwaveReleaseTimer / 30) * (shockwaveReleaseTimer / 30);
                 float shockD2 = shockD * shockD;
-                if(camD2 <= shockD2){
+                if (camD2 <= shockD2) {
                     screenEffectTimer -= delta();
                     screenEffectAlpha = screenEffectTimer / 120f;
-                }else{
+                } else {
                     screenEffectAlpha = 1 - Mathf.clamp(((float) Math.sqrt(camD2) - shockD) / 400f);
                 }
-                if(!headless) {
+                if (!headless) {
                     float camD = (float) Math.sqrt(camD2);
                     float cos = (Core.camera.position.x - x) / camD;
                     float sin = (Core.camera.position.y - y) / camD;
@@ -390,13 +393,13 @@ public class ShockwaveCoreBlock extends CoreBlock {
         }
 
         public void shockwaveRelease(){
-            shockwaveSound.at(Core.camera.position, 1f, 2f);
-            shockwaveSound.at(x, y, 1f, 4f);
-            shockwaveEffect.at(x, y);
-            shockwaveEffectGlobal.at(x, y, 0f, team.color);
-            shockwaveGroundEffect.at(x, y);
-            Effect.shake(shockwaveShake, shockwaveShake * 1.5f, x, y);
-            Effect.shake(shockwaveShakeGlobal, shockwaveShakeGlobal * 5, Core.camera.position);
+            if(!headless) {shockwaveSound.at(Core.camera.position, 1f, 2f);}
+                shockwaveSound.at(x, y, 1f, 4f);
+                shockwaveEffect.at(x, y);
+                shockwaveEffectGlobal.at(x, y, 0f, team.color);
+                shockwaveGroundEffect.at(x, y);
+                Effect.shake(shockwaveShake, shockwaveShake * 1.5f, x, y);
+            if(!headless) {Effect.shake(shockwaveShakeGlobal, shockwaveShakeGlobal * 5, Core.camera.position);}
             if(selfHealPercent > 0 && health < block.health){
                 health += block.health * selfHealPercent / 100;
                 if(health > block.health) health = block.health;
