@@ -78,7 +78,7 @@ public class VESettingsDialog extends BaseDialog {
         scrollPane.setOverscroll(false, false);
         scrollPane.setWidget(settingsList);
         rightPanel.add(scrollPane).grow().pad(10f);
-        main.add(leftPanel).width(Scl.scl(180f)).growY();
+        main.add(leftPanel).width(Math.min(Core.graphics.getWidth() * 0.2f / Scl.scl(), Scl.scl(180f))).growY();
         main.add().width(Scl.scl(8f));
         main.add(rightPanel).grow();
         this.cont.add(main).grow();
