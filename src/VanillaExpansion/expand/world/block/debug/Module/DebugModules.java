@@ -9,5 +9,6 @@ public final class DebugModules {
         DebugModuleRegistry.register(OverdriveProjectorModule.ID, OverdriveProjectorModule::new);
         DebugModuleRegistry.register(SourceModule.ID, SourceModule::new);
         DebugModuleRegistry.register(BuildTurretModule.ID, BuildTurretModule::new);
+        DebugModuleRegistry.register(ShockwaveTowerModule.ID, ShockwaveTowerModule::new);
     }
 }

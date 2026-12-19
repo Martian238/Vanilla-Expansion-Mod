@@ -37,7 +37,7 @@ public class BuildTurretModule implements DebugModule {
     public static final String KEY_ROTATE_SPEED = "rotatespeed";
     public static final String KEY_DRAW_BUILDING = "drawbuilding";
     public static final String NAME_KEY = "debug.module.buildturret.name";
-    public static final String NAME_DEFAULT = "建造炮塔 / Build Turret";
+    public static final String NAME_DEFAULT = "建造塔 / Build Turret";
     public static final String KEY_RANGE_LABEL = "debug.module.buildturret.range";
     public static final String RANGE_LABEL = "范围 / Range";
     public static final String KEY_BUILD_SPEED_LABEL = "debug.module.buildturret.buildSpeed";
