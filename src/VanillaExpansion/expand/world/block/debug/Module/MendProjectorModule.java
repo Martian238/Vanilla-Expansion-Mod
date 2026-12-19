@@ -17,8 +17,6 @@ import arc.util.io.Writes;
 import mindustry.Vars;
 import mindustry.graphics.Drawf;
 import mindustry.graphics.Lod;
-import mindustry.graphics.Pal;
-import mindustry.ui.Bar;
 import mindustry.ui.Styles;
 public class MendProjectorModule implements DebugModule {
     public static final String ID = "mend-projector";
