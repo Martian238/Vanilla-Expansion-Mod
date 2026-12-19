@@ -1,6 +1,6 @@
 {
   "color": "ba754e",
-  "opposites": [ "wet","blown","walking" ],
+  //"opposites": [ "wet","blown","walking" ],
   "reloadMultiplier": 0.75,
   "dragMultiplier": 1.1,
   "show": true,

@@ -1,9 +1,9 @@
 {
   "color": "90dbff",
-  "opposites": [ "wet","burning","tarred","muddy" ],
-  "affinities": [ "corroded","melting" ],
+  //"opposites": [ "wet","burning","tarred","muddy" ],
+  //"affinities": [ "corroded","melting" ],
   "dragMultiplier": 0,
-  "transitionDamage": 20,
+  //"transitionDamage": 20,
   "show": true,
   "effect": "none",
   "applyEffect": "none",

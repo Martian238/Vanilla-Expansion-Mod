@@ -1,0 +1,347 @@
+{
+  "requirements": [ "silicide/100","chromium/80","catalyzon/20","plastanium/20","silicon/20" ],
+  "category": "crafting",
+  "armor": 16,
+  "research": {
+    "parent": "reflector-thermolyzer",
+    "objectives": [
+      {
+        "type": "OnSector",
+        "preset": "mirror-swamp"
+      }
+    ]
+  },
+  "researchCostMultiplier": 0.05,
+  "size": 3,
+  "itemCapacity": 40,
+  "hasItems": true,
+  "hasPower": true,
+  "hasLiquids": true,
+  "shownPlanets": [ "cyclant","phoon","maress","thavina" ],
+  "liquidCapacity": 60,
+  "ambientSound": "none",
+  "recipe": [
+    {
+      "inputItems": [ "blast-compound/6" ],
+      "outputItems": [ "graphite/6" ],
+      "craftTime": 240,
+      "inputPower": 1,
+      "craftEffectEffect": {
+        "type": "SoundEffect",
+        "sound": "explosionArtillery",
+        "maxVolume": 0.1,
+        "minVolume": 0.1,
+        "effect": [ "blastExplosion", {
+          "type": "WrapEffect",
+          "startDelay": 60,
+          "effect": "drillSteam"
+        } ]
+      }
+    },
+    {
+      "inputItems": [ "blast-compound/6" ],
+      "inputLiquids": [ "hydrogen/0.1" ],
+      "outputItems": [ "graphite/9" ],
+      "craftTime": 240,
+      "inputPower": 1,
+      "craftEffectEffect": {
+        "type": "SoundEffect",
+        "sound": "explosionArtillery",
+        "maxVolume": 0.1,
+        "minVolume": 0.1,
+        "effect": [ "blastExplosion", {
+          "type": "WrapEffect",
+          "startDelay": 60,
+          "effect": "drillSteam"
+        } ]
+      }
+    }
+  ],
+  "drawer": [
+    {
+      "type": "DrawDefault"
+    },
+    {
+      "type": "DrawBlockParts",
+      "parts": [
+        {
+          "type": "RegionPart",
+          "name": "ve-blast-chamber-bottom",
+          "outline": false,
+          "rotation": 90
+        },
+        {
+          "type": "RegionPart",
+          "name": "ve-blast-chamber-lights",
+          "color": "f25555",
+          "colorTo": "98ffa9",
+          "outline": false,
+          "layer": 31.9,
+          "rotation": 90,
+          "progress": {
+            "type": "warmup",
+            "op": "curve",
+            "interp": "sine"
+          }
+        },
+        {
+          "type": "RegionPart",
+          "name": "ve-blast-chamber-lights-glow",
+          "color": "f2555560",
+          "colorTo": "98ffa980",
+          "outline": false,
+          "blending": "additive",
+          "layer": 31.91,
+          "rotation": 90,
+          "progress": {
+            "type": "warmup",
+            "op": "curve",
+            "interp": "sine"
+          }
+        },
+        {
+          "type": "RegionPart",
+          "name": "ve-blast-chamber-blast",
+          "color": "ff8a6700",
+          "colorTo": "ffa665",
+          "outline": false,
+          "layer": 32.1,
+          "rotation": 90,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "inv"
+              },
+              {
+                "op": "compress",
+                "start": 0,
+                "end": 0.125
+              },
+              {
+                "op": "curve",
+                "interp": "pow3Out"
+              },
+              {
+                "op": "inv"
+              },
+              {
+                "op": "add",
+                "other": {
+                  "type": "reload",
+                  "ops": [
+                    {
+                      "op": "inv"
+                    },
+                    {
+                      "op": "compress",
+                      "start": 0.75,
+                      "end": 1
+                    },
+                    {
+                      "op": "curve",
+                      "interp": "pow2In"
+                    },
+                    {
+                      "op": "mul",
+                      "amount": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "mul",
+                "other": "warmup"
+              }
+            ]
+          }
+        },
+        {
+          "type": "RegionPart",
+          "name": "ve-blast-chamber-blast-glow",
+          "color": "ff8a6700",
+          "colorTo": "ffa665",
+          "outline": false,
+          "blending": "additive",
+          "layer": 32.11,
+          "rotation": 90,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "inv"
+              },
+              {
+                "op": "compress",
+                "start": 0,
+                "end": 0.125
+              },
+              {
+                "op": "curve",
+                "interp": "pow3Out"
+              },
+              {
+                "op": "inv"
+              },
+              {
+                "op": "add",
+                "other": {
+                  "type": "reload",
+                  "ops": [
+                    {
+                      "op": "inv"
+                    },
+                    {
+                      "op": "compress",
+                      "start": 0.75,
+                      "end": 1
+                    },
+                    {
+                      "op": "curve",
+                      "interp": "pow2In"
+                    },
+                    {
+                      "op": "mul",
+                      "amount": 0.05
+                    }
+                  ]
+                }
+              },
+              {
+                "op": "mul",
+                "other": "warmup"
+              }
+            ]
+          }
+        },
+        {
+          "type": "RegionPart",
+          "rotation": 90,
+          "name": "ve-blast-chamber-top",
+          "layer": 32,
+          "outline": false
+        },
+        {
+          "type": "RegionPart",
+          "rotation": 90,
+          "name": "ve-blast-chamber-r",
+          "moveY": 2.75,
+          "outline": false,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "curve",
+                "interp": "slope"
+              },
+              {
+                "op": "add",
+                "amount": -0.5
+              },
+              {
+                "op": "mul",
+                "amount": 2
+              },
+              { "op": "clamp" },
+              {
+                "op": "curve",
+                "interp": "sine"
+              }
+            ]
+          },
+          "layer": 31.95
+        },
+        {
+          "type": "RegionPart",
+          "rotation": 90,
+          "name": "ve-blast-chamber-u",
+          "moveX": -2.75,
+          "outline": false,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "curve",
+                "interp": "slope"
+              },
+              {
+                "op": "add",
+                "amount": -0.5
+              },
+              {
+                "op": "mul",
+                "amount": 2
+              },
+              { "op": "clamp" },
+              {
+                "op": "curve",
+                "interp": "sine"
+              }
+            ]
+          },
+          "layer": 31.95
+        },
+        {
+          "type": "RegionPart",
+          "rotation": 90,
+          "name": "ve-blast-chamber-l",
+          "moveY": -2.75,
+          "outline": false,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "curve",
+                "interp": "slope"
+              },
+              {
+                "op": "add",
+                "amount": -0.5
+              },
+              {
+                "op": "mul",
+                "amount": 2
+              },
+              { "op": "clamp" },
+              {
+                "op": "curve",
+                "interp": "sine"
+              }
+            ]
+          },
+          "layer": 31.95
+        },
+        {
+          "type": "RegionPart",
+          "rotation": 90,
+          "name": "ve-blast-chamber-d",
+          "moveX": 2.75,
+          "outline": false,
+          "progress": {
+            "type": "reload",
+            "ops": [
+              {
+                "op": "curve",
+                "interp": "slope"
+              },
+              {
+                "op": "add",
+                "amount": -0.5
+              },
+              {
+                "op": "mul",
+                "amount": 2
+              },
+              { "op": "clamp" },
+              {
+                "op": "curve",
+                "interp": "sine"
+              }
+            ]
+          },
+          "layer": 31.95
+        }
+      ]
+    }
+  ]
+}

@@ -48,6 +48,6 @@
   ],
   "show": true,
   "parentizeEffect": true,
-  "opposites": [ "dysharmony" ],
+  //"opposites": [ "dysharmony" ],
   "generateIcons": false
 }

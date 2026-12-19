@@ -45,7 +45,7 @@
   ],
   "show": true,
   "parentizeEffect": true,
-  "affinities": [ "sentry-seen" ],
-  "transitionDamage": 3000,
+  //"affinities": [ "sentry-seen" ],
+  //"transitionDamage": 3000,
   "generateIcons": false
 }

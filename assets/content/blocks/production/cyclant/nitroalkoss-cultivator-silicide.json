@@ -4,7 +4,7 @@
   "category": "production",
   "health": 4000,
   "armor": 24,
-  "outputItems": [ "nitroalkoss/35","blast-compound/10" ],
+  "outputItems": [ "nitroalkoss/70","blast-compound/21" ],
   "research": {
     "parent": "nitroalkoss-cultivator",
     "objectives": [
@@ -16,7 +16,7 @@
   },
   "consumes": {
     "items": {
-      "items": [ "pyratite/14" ]
+      "items": [ "pyratite/28" ]
     },
     "liquids": {
       "liquids": [ "water/1.2" ]
@@ -31,8 +31,8 @@
   "hasPower": true,
   "craftEffect": "none",
   "liquidCapacity": 100,
-  "itemCapacity": 70,
-  "craftTime": 420,
+  "itemCapacity": 140,
+  "craftTime": 840,
   "size": 4,
   "legacyReadWarmup": true,
   "drawer": {

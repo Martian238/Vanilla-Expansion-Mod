@@ -2,9 +2,9 @@
   "color": "8aa3f4",
   "show": true,
   "speedMultiplier": 0.2,
-  "opposites": [ "blown" ],
-  "affinities": [ "wet" ],
-  "transitionDamage": 10,
+  //"opposites": [ "blown" ],
+  //"affinities": [ "wet" ],
+  //"transitionDamage": 10,
   "effect": {
     "type": "ParticleEffect",
     "line": true,

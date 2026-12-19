@@ -846,6 +846,13 @@
                 ]//endchildrenrotators
               }
             ]
+          },
+          {
+            "type": "RegionPart",
+            "name": "ve-alev-weapon",
+            "xScl": 0,
+            "yScl": 0,
+            "outline": false
           }
         ]
       }

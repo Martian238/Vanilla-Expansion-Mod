@@ -1897,6 +1897,25 @@ public class MultiCrafter extends HeatCrafter {
             }
         }
 
+        //删掉傻逼自燃代码
+        @Override
+        public float moveLiquid(Building next, Liquid liquid) {
+            if (next == null) return 0;
+            next = next.getLiquidDestination(this, liquid);
+            if (next.team == team && next.block.hasLiquids && liquids.get(liquid) > 0.0F) {
+                float ofract = next.liquids.get(liquid) / next.block.liquidCapacity;
+                float fract = liquids.get(liquid) / block.liquidCapacity * block.liquidPressure;
+                float flow = Math.min(Mathf.clamp((fract - ofract)) * (block.liquidCapacity), liquids.get(liquid));
+                flow = Math.min(flow, next.block.liquidCapacity - next.liquids.get(liquid));
+                if (flow > 0.0F && ofract <= fract && next.acceptLiquid(this, liquid)) {
+                    next.handleLiquid(this, liquid, flow);
+                    liquids.remove(liquid, flow);
+                    return flow;
+                }
+            }
+            return 0;
+        }
+
         private Payload createPayload(UnlockableContent c) {
             if (c instanceof Block b) return new BuildPayload(b, team);
             else if (c instanceof UnitType u) return new UnitPayload(u.create(team));

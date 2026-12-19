@@ -27,8 +27,8 @@
   "parentizeEffect": true,
   "parentizeApplyEffect": false,
   "applyExtend": true,
-  "opposites": [ "freezing","wet","muddy","frozen" ],
-  "affinities": [ "shocked","spore-slowed","tarred","corroded" ],
-  "transitionDamage": 30,
+  //"opposites": [ "freezing","wet","muddy","frozen" ],
+  //"affinities": [ "shocked","spore-slowed","tarred","corroded" ],
+  //"transitionDamage": 30,
   "generateIcons": false
 }

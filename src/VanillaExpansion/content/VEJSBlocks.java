@@ -160,6 +160,7 @@ public class VEJSBlocks {
         // group 11.1 火星碳硅系列
         new GenericCrafter("magnetic-separator");
         new GenericCrafter("magnetic-separator-large");
+        new MultiCrafter("blast-chamber");
         // group 11.2 火星其他工厂
         new MultiCrafter("config-melter");
         new GenericCrafter("catalyzon-workshop");
@@ -521,6 +522,7 @@ public class VEJSBlocks {
         //new GenericCrafter("element-melonic");
         //new GenericCrafter("element-effective");
         // group 36 逻辑
+        new SuperArrowMessageBlock("must-message");
         new AutoBossBarBlock("auto-boss-bar-block");
         new CutsceneSwitchBlock("cutscene-switch");
         new OrbitStrikeProcessor("orbit-strike-processor");

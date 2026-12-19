@@ -1,8 +1,8 @@
 {
   "color": "d1efff",
-  "opposites": [ "burning","melting","combusting" ],
-  "affinities": [ "blasted" ],
-  "transitionDamage": 40,
+  //"opposites": [ "burning","melting","combusting" ],
+  //"affinities": [ "blasted" ],
+  //"transitionDamage": 40,
   "reloadMultiplier": 0.5,
   "speedMultiplier": 0.5,
   "show": true,

@@ -51,8 +51,8 @@
   ],
   "show": true,
   "parentizeEffect": true,
-  "opposites": [ "coordinate","resonant" ],
-  "affinities": [ "fusing" ],
-  "transitionDamage": 100,
+  //"opposites": [ "coordinate","resonant" ],
+  //"affinities": [ "fusing" ],
+  //"transitionDamage": 100,
   "generateIcons": false
 }

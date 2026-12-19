@@ -112,6 +112,8 @@ public class VanillaExpansionMod extends Mod {
         }
         //铁堡垒生成
         InitFerricFortress.init();
+        //开屏信息
+        InitClientMessage.init();
         //黑白闪屏渲染
         OneBitRenderer.init();
 
