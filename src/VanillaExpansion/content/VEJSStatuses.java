@@ -30,7 +30,7 @@ public class VEJSStatuses {
             walking, watermelonHyper, watermelonIota, chiniunInterrupted, dashing,
             drag, exhausted, fungitronFast, killed, plasmaOrange, sentryAlert, sentrySeen,
             thunderCharging, warpChargingGeneral, zentackWeakness,
-            charging, suppressed,
+            charging, suppressed, omegaWeak,
             caught, fakeBoss;
     public static void load(){
         blown = new VEStatusEffect("blown"){
@@ -400,6 +400,12 @@ public class VEJSStatuses {
             hideDatabase = true;
         }};
 
+        omegaWeak = new VEStatusEffect("omega-weak"){{
+            healthMultiplier = 0.25f;
+            damageMultiplier = 0.25f;
+            hideDatabase = true;
+            generateIcons = false;
+        }};
         caught = new VEStatusEffect("caught"){{
             color = Color.valueOf("ff835e");
             hideDatabase = true;
