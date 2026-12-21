@@ -220,7 +220,7 @@ public class DialogBlock extends Block {
                     }
                     lastTap = InitDialogSupport.tap();
                 }
-                if(dialogIndex >= dialogText().length()){
+                if(dialogIndex >= dialogText().length() && dialogIndex > 0){
                     firstTap = tap;
                 }
                 if(!autoMode() && tap && !firstTap){
@@ -321,18 +321,21 @@ public class DialogBlock extends Block {
         public void drawDialog(){
             float cw = Core.camera.width;
             float ch = Core.camera.height;
+            boolean mobileVertical = mobile && cw < ch;
             float cx = Core.camera.position.x;
             float cy = Core.camera.position.y;
             float tx = cx - cw * 0.4f;
-            float ty1 = cy - ch * 0.3f;
-            float ty2 = cy - ch * 0.35f;
+            float ty1 = cy - (mobileVertical ? ch * 0.1f : ch * 0.3f);
+            float ty2 = ty1 - ch * 0.05f;
+            float fontSizeBase = mobileVertical ? ch : cw;
+            float rowMaxLen = mobileVertical ? cw * 0.8f : cw * 0.65f;
 
             Draw.z(Layer.endPixeled + 1.1f);
             Font font = Fonts.outline;
 
             GlyphLayout l = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
             boolean ints = font.usesIntegerPositions();
-            font.getData().setScale(cw * 0.02f / font.getData().lineHeight);
+            font.getData().setScale(fontSizeBase * 0.02f / font.getData().lineHeight);
             font.setUseIntegerPositions(false);
             String text = dialogSpeaker();
             l.setText(font, text, Color.white, 1000000f, Align.left, false);
@@ -346,14 +349,14 @@ public class DialogBlock extends Block {
 
             GlyphLayout l2 = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
             boolean ints2 = font.usesIntegerPositions();
-            font.getData().setScale(cw * 0.02f / font.getData().lineHeight);
+            font.getData().setScale(fontSizeBase * 0.02f / font.getData().lineHeight);
             font.setUseIntegerPositions(false);
             String text2 = currentText(dialogIndex);
-            l2.setText(font, text2, Color.white, cw * 0.65f, Align.left, true);
+            l2.setText(font, text2, Color.white, rowMaxLen, Align.left, true);
             Draw.color();
             Draw.alpha(1f);
             font.setColor(Color.white);
-            font.draw(text2, tx, ty2, cw * 0.65f, Align.left, true);
+            font.draw(text2, tx, ty2, rowMaxLen, Align.left, true);
             font.setUseIntegerPositions(ints2);
             font.getData().setScale(1f);
             float len = l2.width;
@@ -362,7 +365,7 @@ public class DialogBlock extends Block {
 
             if(dialogIndex <= 0 && (Time.time % 40f < 20f)){
                 Draw.color();
-                float size = cw * 0.01f * 3f;
+                float size = fontSizeBase * 0.03f;
                 Draw.rect(endRegion, tx + len + size / 2, ty2 - hei + size * 0.45f, size, size, -90f);
             }
 
@@ -378,12 +381,13 @@ public class DialogBlock extends Block {
             if(darkAlpha <= 0) return;
             float cw = Core.camera.width;
             float ch = Core.camera.height;
+            boolean mobileVertical = mobile && cw < ch;
             float cx = Core.camera.position.x;
             float cy = Core.camera.position.y;
             float xl = cx - cw * 0.5f;
             float xr = cx + cw * 0.5f;
             float yd = cy - ch * 0.5f;
-            float yu = cy - ch * 0.25f;
+            float yu = cy - (mobileVertical ? 0 : ch * 0.25f);
             Draw.z(Layer.endPixeled + 1f);
             float dc1 = darkColor1.cpy().a(Mathf.clamp(darkAlpha * 0.5f)).toFloatBits();
             float dc2 = darkColor2.toFloatBits();

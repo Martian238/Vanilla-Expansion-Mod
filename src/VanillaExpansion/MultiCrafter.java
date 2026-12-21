@@ -235,6 +235,13 @@ public class MultiCrafter extends HeatCrafter {
         ));
     }
 
+    public void shownProductInit(Recipe r){
+        if(!showProducts || r.showHeat || r.showPower) return;
+        if(r.shownProductItem != null) r.shownProduct = r.shownProductItem;
+        else if(r.shownProductLiquid != null) r.shownProduct = r.shownProductLiquid;
+        else if(r.shownProductBlock != null) r.shownProduct = r.shownProductBlock;
+        else if(r.shownProductUnit != null) r.shownProduct = r.shownProductUnit;
+    }
 
     @Override
     public void init() {
@@ -253,6 +260,7 @@ public class MultiCrafter extends HeatCrafter {
                 if (r.outputPayloads == null) r.outputPayloads = new String[0];
                 r.cachedInputPayloads = parsePayloadStacks(r.inputPayloads);
                 r.cachedOutputPayloads = parsePayloadStacks(r.outputPayloads);
+                shownProductInit(r);
                 recipes.add(r);
             }
             recipe = null;
@@ -2337,6 +2345,11 @@ public class MultiCrafter extends HeatCrafter {
 
         //运行时显示的产物图标
         public @Nullable UnlockableContent shownProduct = null;
+        //以下四种为特定类型的值，防止相同名称不同类型的内容混淆
+        public @Nullable Item shownProductItem = null;
+        public @Nullable Liquid shownProductLiquid = null;
+        public @Nullable Block shownProductBlock = null;
+        public @Nullable UnitType shownProductUnit = null;
         public boolean showProduct = true;
         public boolean showPower = false;
         public boolean showHeat = false;
