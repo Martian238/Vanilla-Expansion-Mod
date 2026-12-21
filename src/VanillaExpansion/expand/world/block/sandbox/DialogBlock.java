@@ -175,7 +175,7 @@ public class DialogBlock extends Block {
             return headless || net.active();
         }
         public char dialogChar(){
-            if(dialogText.isEmpty()) return 0x0020;
+            if(dialogText.length() <= 0) return 0x0020;
             return dialogText().charAt(Mathf.clamp(dialogText().length() - dialogIndex, 0, dialogText().length() - 1));
         }
         public float speed(){
@@ -210,7 +210,7 @@ public class DialogBlock extends Block {
             super.update();
             //禁用=显示对话中
             if(!enabled && team != Team.derelict){
-                if(!dialogSpeaker.isEmpty() && dialogTimer <= 0 && dialogIndex >= dialogText().length()){
+                if(dialogSpeaker.length() > 0 && dialogTimer <= 0 && dialogIndex >= dialogText().length()){
                     startSound();
                 }
                 boolean tap = false;
