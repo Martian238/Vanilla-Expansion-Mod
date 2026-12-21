@@ -13,7 +13,6 @@ import VanillaExpansion.expand.ui.AchievementUI;
 import VanillaExpansion.expand.ui.HotbarUI;
 import VanillaExpansion.expand.world.block.RectangleBlock;
 import VanillaExpansion.expand.world.block.defense.ShieldArcUnitPowerTurret;
-import VanillaExpansion.expand.world.block.distribution.CableCarTrack;
 import VanillaExpansion.expand.world.block.distribution.ParcelNetwork;
 import VanillaExpansion.ui.VEFonts;
 import VanillaExpansion.ui.VEStyles;
@@ -106,16 +105,19 @@ public class VanillaExpansionMod extends Mod {
         }
         //全图腐蚀处理
         InitCorrosion.init();
-        //雷霆大字系统
-        if (!Vars.headless) {
-            InitEndfieldTitle.init();
-        }
         //铁堡垒生成
         InitFerricFortress.init();
-        //开屏信息
-        InitClientMessage.init();
-        //黑白闪屏渲染
-        OneBitRenderer.init();
+        if (!Vars.headless) {
+            //开屏信息
+            InitClientMessage.init();
+            //雷霆大字系统
+            InitEndfieldTitle.init();
+            //黑白闪屏渲染
+            OneBitRenderer.init();
+            //手机点击
+            InitDialogSupport.init();
+        }
+
 
         //加载设置
         if(!headless){

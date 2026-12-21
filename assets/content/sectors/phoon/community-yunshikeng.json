@@ -1,7 +1,7 @@
 {
   "planet": "phoon",
   "sector": 9,
-  "difficulty": 10,
+  "difficulty": 13,
   "research": {
     "parent": "community-xingyunxueshan",
     "objectives": [

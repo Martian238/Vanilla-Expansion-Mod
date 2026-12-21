@@ -22,6 +22,7 @@ public class VESettings {
     public static final String coreUnitLight = "ve-core-unit-light"; // 核心单位探照灯
     public static final String unitAmmoBarAlpha = "ve-unit-ammo-bar-alpha"; // 弹药条不透明度
     public static final String clientMessage = "ve-client-message";// 开屏信息页
+    public static final String superMessage = "ve-super-message";// 炫彩信息板
     public static final Seq<Category> categories = new Seq<>();
     public static boolean changed = false;
     public static boolean fcf = false;
@@ -42,7 +43,8 @@ public class VESettings {
                 .bool(multicrafterShowOutput, true)
                 .bool(propedroneQuiet, false)
                 .bool(coreUnitLight, true)
-                .slider(unitAmmoBarAlpha, 0.7f, 0f, 1f, 0.1f);
+                .slider(unitAmmoBarAlpha, 0.7f, 0f, 1f, 0.1f)
+                .bool(superMessage, true);
         category("system")
                 .bool(clientMessage, true);
 

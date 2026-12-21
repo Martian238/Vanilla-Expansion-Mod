@@ -94,23 +94,28 @@ public class ImmuneFieldProjector extends PayloadBlock {
 
             for(ObjectMap.Entry<Block, Seq<StatusEffect>> entry : plans){
                 t.table(Styles.grayPanel, t2 -> {
-                    t2.align(Align.left);
-                    t2.add("[lightgray]" + Core.bundle.get("stat.input") + ":[]").padRight(8);
-                    t2.image(entry.key.uiIcon).size(32).padRight(2);
-                    t2.add(entry.key.localizedName).color(Color.white).padRight(4);
-                    t2.row();
-                    t2.add("[lightgray]" + Core.bundle.get("stat.immunestatus") + ":[]").padRight(8);
-                    for(int i = 0; i < entry.value.size; i++){
-                        Object o = entry.value.get(i);
-                        if(o instanceof StatusEffect e){
-                            t2.image(e.uiIcon).size(32).padRight(2);
-                            t2.add(e.localizedName).color(Pal.accent).padRight(4);
-                        }else if(o instanceof String s){
-                            StatusEffect e = content.getByName(ContentType.status, s);
-                            t2.image(e.uiIcon).size(32).padRight(2);
-                            t2.add(e.localizedName).color(Pal.accent).padRight(4);
+                    t2.left().defaults().left().pad(4);
+                    t2.table(null, r -> {
+                        r.left().defaults().left().padRight(6);
+                        r.add("[lightgray]" + Core.bundle.get("stat.input") + ":[]").left();
+                        r.image(entry.key.uiIcon).size(24).padRight(2);
+                        r.add(entry.key.localizedName).color(Color.white).padRight(8);
+                    }).growX().row();
+                    t2.table(null, r -> {
+                        r.left().defaults().left().padRight(6);
+                        r.add("[lightgray]" + Core.bundle.get("stat.immunestatus") + ":[]").left();
+                        for(int i = 0; i < entry.value.size; i++){
+                            Object o = entry.value.get(i);
+                            if(o instanceof StatusEffect e){
+                                r.image(e.uiIcon).size(24).padRight(2);
+                                r.add(e.localizedName).color(Pal.accent).padRight(8);
+                            }else if(o instanceof String s){
+                                StatusEffect e = content.getByName(ContentType.status, s);
+                                r.image(e.uiIcon).size(24).padRight(2);
+                                r.add(e.localizedName).color(Pal.accent).padRight(8);
+                            }
                         }
-                    }
+                    }).growX().row();
                 }).growX().pad(5).row();
             }
         });

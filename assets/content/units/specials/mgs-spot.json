@@ -23,6 +23,7 @@
   "outlines": false,
   "isEnemy": false,
   "trailLength": 0,
+  "envDisabled": 0,
   "weapons": [
     {
       "alwaysShooting": true,

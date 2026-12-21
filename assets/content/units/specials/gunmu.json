@@ -27,5 +27,6 @@
   "fallEngineEffect": "none",
   "fallEffect": "none",
   "hidden": true,
-  "deathShake": 0
+  "deathShake": 0,
+  "envDisabled": 0
 }

@@ -1,0 +1,12 @@
+{
+  //"type": "LiquidRouter",
+  "requirements": [ "silver/40" ],
+  "category": "liquid",
+  "liquidCapacity": 1000,
+  "research": {
+    "parent": "valve-fluid-distribute"
+  },
+  "size": 2,
+  "solid": true,
+  "shownPlanets": [ "sitrullus","maress","thavina" ]
+}

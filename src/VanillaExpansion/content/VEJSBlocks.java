@@ -341,6 +341,7 @@ public class VEJSBlocks {
         new LiquidRouter("valve-fluid-distribute");
         new LiquidJunction("valve-fluid-cross");
         new LiquidBridge("silver-bridge");
+        new LiquidRouter("silver-container");
         // group 22 赛克电力
         new PowerNode("isomorphic-node");
         new BeamNode("advanced-node");
@@ -378,6 +379,7 @@ public class VEJSBlocks {
         new PowerNode("battery-node");
         new PowerNode("battery-tower");
         new NuclearReactor("melon-cell");
+        new NuclearReactor("melon-cell-large");
         new ConsumeGenerator("cycle-turbine-generator");
         new ConsumeGenerator("fermentor");
         new ConsumeGenerator("activator-generator");
@@ -525,6 +527,7 @@ public class VEJSBlocks {
         new SuperArrowMessageBlock("must-message");
         new AutoBossBarBlock("auto-boss-bar-block");
         new CutsceneSwitchBlock("cutscene-switch");
+        new DialogBlock("dialog-block");
         new OrbitStrikeProcessor("orbit-strike-processor");
         new OrbitStrikeBeaconSpawner("orbit-strike-beacon-spawner");
         new ShockwaveCoreBarBlock("shockwave-core-bar-block");

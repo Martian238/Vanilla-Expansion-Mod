@@ -45,5 +45,6 @@
   "destroyEffect": "none",
   "destroySound": "none",
   "shownPlanets": [ "sitrullus" ],
-  "createRubble": false
+  "createRubble": false,
+  "rebuildable": true
 }

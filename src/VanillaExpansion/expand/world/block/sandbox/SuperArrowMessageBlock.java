@@ -1,5 +1,6 @@
 package VanillaExpansion.expand.world.block.sandbox;
 
+import arc.Core;
 import arc.graphics.Blending;
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
@@ -35,6 +36,7 @@ public class SuperArrowMessageBlock extends MessageBlock {
     public Color c6 = Color.valueOf("ff00ff");
     public class SuperArrowMessageBuild extends MessageBuild {
         public boolean seen = false;
+        public float startTime = -1;
         @Override
         public void drawSelect(){
             super.drawSelect();
@@ -44,7 +46,10 @@ public class SuperArrowMessageBlock extends MessageBlock {
         @Override
         public void draw(){
             super.draw();
-            if(seen || !enabled || headless || state.isEditor() || Vars.player == null) return;
+            if(seen || !enabled || headless || state.isEditor() || Vars.player == null){
+                startTime = -1;
+                return;
+            }
             drawSuperduperpooperscoopercoolarrows();
         }
         @Override
@@ -58,6 +63,12 @@ public class SuperArrowMessageBlock extends MessageBlock {
             seen = read.bool();
         }
         public void drawSuperduperpooperscoopercoolarrows(){
+            if(!Core.settings.getBool("ve-super-message", true)) return;
+            if(startTime < 0){
+                startTime = Time.time;
+            }
+            float prog = startTime < 0 ? 0 : Mathf.clamp((Time.time - startTime) / 120f);
+            if(prog <= 0) return;
             float a = (Time.time * 6f) % 180f;
             float l = 7 * tilesize;
             float offset = (4 + Mathf.sin(Time.time / 10f)) * tilesize;
@@ -76,8 +87,8 @@ public class SuperArrowMessageBlock extends MessageBlock {
             float sc2 = c2.cpy().lerp(Color.black, b2).toFloatBits();
             float sc3 = c3.cpy().lerp(Color.black, b2).toFloatBits();
             Draw.z(Layer.overlayUI - 0.5f);
-            float dx = 1;
-            float dy = 1;
+            float dx = prog;
+            float dy = prog;
             float ox = 0;
             float oy = dy * offset;
             for(int i = 0; i < 4; i++){
@@ -118,7 +129,7 @@ public class SuperArrowMessageBlock extends MessageBlock {
             }
             Draw.z(Layer.blockUnder + 0.1f);
             Draw.blend(Blending.additive);
-            float len = 40f * tilesize;
+            float len = 40f * tilesize * prog;
             Color lc = getColor(Time.time * 0.03f);
             float c4 = lc.cpy().a(0.5f).toFloatBits();
             float c5 = lc.cpy().a(0f).toFloatBits();
