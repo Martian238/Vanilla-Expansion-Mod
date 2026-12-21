@@ -62,7 +62,7 @@ public class DialogBlock extends Block {
         enableDrawStatus = true;
         saveConfig = true;
         config(String[].class, (DialogBlockBuild tile, String[] text) -> {
-            if(!accessible()) return;
+            if(!accessible() || text == null) return;
             if(text.length >= 1) {
                 String text1 = text[0];
                 tile.dialogSpeaker.ensureCapacity(text1.length());
@@ -76,6 +76,7 @@ public class DialogBlock extends Block {
                         tile.dialogSpeaker.append(c);
                     }
                 }
+                tile.configTransfer[0] = text1;
             }
             if(text.length >= 2) {
                 String text2 = text[1];
@@ -90,6 +91,7 @@ public class DialogBlock extends Block {
                         tile.dialogText.append(c);
                     }
                 }
+                tile.configTransfer[1] = text2;
             }
         });
     }
@@ -172,6 +174,9 @@ public class DialogBlock extends Block {
             return t;
         }
         public boolean autoMode(){
+            return fullAutoMode() || Core.settings.getBool("ve-dialog-autoplay", false);
+        }
+        public boolean fullAutoMode(){
             return headless || net.active();
         }
         public char dialogChar(){
@@ -201,8 +206,15 @@ public class DialogBlock extends Block {
             if(headless) return;
             startSound.play(volume);
         }
+        public float endTime(){
+            return 120f + dialogText().length() * 1.5f;
+        }
         public boolean autoEnd(){
-            return autoMode() && endTimer > 120f + dialogText().length() * 1.5f;
+            return autoMode() && endTimer > endTime();
+        }
+        //快速跳过键
+        public boolean fastSkip(){
+            return Core.input.alt();
         }
 
         @Override
@@ -223,7 +235,7 @@ public class DialogBlock extends Block {
                 if(dialogIndex >= dialogText().length() && dialogIndex > 0){
                     firstTap = tap;
                 }
-                if(!autoMode() && tap && !firstTap){
+                if(!fullAutoMode() && ((tap && !firstTap) || fastSkip())){
                     if(dialogIndex <= 0) {
                         //结束
                         enabled = true;
@@ -318,24 +330,24 @@ public class DialogBlock extends Block {
             drawDark();
             if(!enabled) drawDialog();
         }
-        public void drawDialog(){
+        public void drawDialog() {
             float cw = Core.camera.width;
             float ch = Core.camera.height;
             boolean mobileVertical = mobile && cw < ch;
+            float scale = Core.settings.getFloat("ve-dialog-scale", 1f);
             float cx = Core.camera.position.x;
             float cy = Core.camera.position.y;
             float tx = cx - cw * 0.4f;
-            float ty1 = cy - (mobileVertical ? ch * 0.1f : ch * 0.3f);
-            float ty2 = ty1 - ch * 0.05f;
+            float ty1 = cy - (mobileVertical ? ch * 0.1f : ch * 0.3f) + ch * 0.15f * Mathf.clamp(scale - 1, 0, 3);
+            float ty2 = ty1 - ch * 0.05f * scale;
             float fontSizeBase = mobileVertical ? ch : cw;
             float rowMaxLen = mobileVertical ? cw * 0.8f : cw * 0.65f;
-
             Draw.z(Layer.endPixeled + 1.1f);
             Font font = Fonts.outline;
 
             GlyphLayout l = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
             boolean ints = font.usesIntegerPositions();
-            font.getData().setScale(fontSizeBase * 0.02f / font.getData().lineHeight);
+            font.getData().setScale(fontSizeBase * 0.02f * scale / font.getData().lineHeight);
             font.setUseIntegerPositions(false);
             String text = dialogSpeaker();
             l.setText(font, text, Color.white, 1000000f, Align.left, false);
@@ -349,7 +361,7 @@ public class DialogBlock extends Block {
 
             GlyphLayout l2 = Pools.obtain(GlyphLayout.class, GlyphLayout::new);
             boolean ints2 = font.usesIntegerPositions();
-            font.getData().setScale(fontSizeBase * 0.02f / font.getData().lineHeight);
+            font.getData().setScale(fontSizeBase * 0.02f * scale / font.getData().lineHeight);
             font.setUseIntegerPositions(false);
             String text2 = currentText(dialogIndex);
             l2.setText(font, text2, Color.white, rowMaxLen, Align.left, true);
@@ -363,10 +375,20 @@ public class DialogBlock extends Block {
             float hei = l2.height;
             Pools.free(l2);
 
-            if(dialogIndex <= 0 && (Time.time % 40f < 20f)){
-                Draw.color();
-                float size = fontSizeBase * 0.03f;
-                Draw.rect(endRegion, tx + len + size / 2, ty2 - hei + size * 0.45f, size, size, -90f);
+            if (dialogIndex <= 0) {
+                float size = fontSizeBase * 0.03f * scale;
+                float ex = tx + len + size / 2;
+                float ey = ty2 - hei;
+                if(autoMode()){
+                    Draw.color(Color.white);
+                    Draw.alpha(fullAutoMode() ? 1 : 0.75f);
+                    float prog = Mathf.clamp(endTimer / endTime());
+                    Fill.arc(ex, ey + size * 0.2f, size * 0.5f, prog, 90f - 360f * prog);
+                }
+                if (Time.time % 40f < 20f && !fullAutoMode()){
+                    Draw.color();
+                    Draw.rect(endRegion, ex, ey + size * 0.4f, size, size, -90f);
+                }
             }
 
             Draw.color();

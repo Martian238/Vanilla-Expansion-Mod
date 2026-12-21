@@ -18,7 +18,7 @@
   "drag": 1,
   "accel": 1,
   "engineSize": 0,
-  "immunities": [ "blown" ],
+  "immunities": [ "blown","dusty","frozen" ],
   "hidden": true,
   "alwaysUnlocked": true,
   "deathShake": 12,
