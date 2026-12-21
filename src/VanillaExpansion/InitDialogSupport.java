@@ -1,8 +1,6 @@
 package VanillaExpansion;
 
-import arc.Core;
 import arc.Events;
-import arc.struct.Seq;
 import arc.util.Time;
 import mindustry.game.EventType;
 

@@ -18,7 +18,6 @@ import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
 import mindustry.Vars;
-import mindustry.core.UI;
 import mindustry.game.Team;
 import mindustry.gen.Building;
 import mindustry.gen.Bullet;
@@ -62,26 +61,29 @@ public class DialogBlock extends Block {
         clipSize = 80000f;
         enableDrawStatus = true;
         saveConfig = true;
-        config(String.class, (DialogBlockBuild tile, String text) -> {
+        config(String[].class, (DialogBlockBuild tile, String[] text) -> {
             if(!accessible()) return;
-            if(tile.lastEdited == 0) {
-                tile.dialogSpeaker.ensureCapacity(text.length());
+            if(text.length >= 1) {
+                String text1 = text[0];
+                tile.dialogSpeaker.ensureCapacity(text1.length());
                 tile.dialogSpeaker.setLength(0);
-                text = text.trim();
-                for (int i = 0; i < text.length(); i++) {
-                    char c = text.charAt(i);
+                text1 = text1.trim();
+                for (int i = 0; i < text1.length(); i++) {
+                    char c = text1.charAt(i);
                     if (c == '\n') {
                         tile.dialogSpeaker.append('\n');
                     } else {
                         tile.dialogSpeaker.append(c);
                     }
                 }
-            }else if(tile.lastEdited == 1){
-                tile.dialogText.ensureCapacity(text.length());
+            }
+            if(text.length >= 2) {
+                String text2 = text[1];
+                tile.dialogText.ensureCapacity(text2.length());
                 tile.dialogText.setLength(0);
-                text = text.trim();
-                for (int i = 0; i < text.length(); i++) {
-                    char c = text.charAt(i);
+                text2 = text2.trim();
+                for (int i = 0; i < text2.length(); i++) {
+                    char c = text2.charAt(i);
                     if (c == '\n') {
                         tile.dialogText.append('\n');
                     } else {
@@ -102,13 +104,15 @@ public class DialogBlock extends Block {
         return !privileged || state.rules.editor || state.playtestingMap != null || state.rules.allowEditWorldProcessors;
     }
 
-    public float interval = 2f;
+    public float interval = 1f;
     public Sound speakSound = Sounds.none;
     public Sound endSound = Sounds.none;
+    public Sound startSound = Sounds.uiChat;
+    public Sound tapSound = Sounds.uiButton;
     public float darkFadeTime = 20f;
     public Color darkColor1 = Color.black.cpy();
     public Color darkColor2 = Color.black.cpy().a(0f);
-    public float volume = 0.5f;
+    public float volume = 1f;
     public TextureRegion endRegion = new TextureRegion();
 
     @Override
@@ -148,7 +152,6 @@ public class DialogBlock extends Block {
             }
         }
 
-        private int lastEdited = -1;
         private boolean lastTap = false, skipChar = false, firstTap = false;
         public StringBuilder dialogSpeaker = new StringBuilder();//0
         public StringBuilder dialogText = new StringBuilder();//1
@@ -156,6 +159,7 @@ public class DialogBlock extends Block {
         public float dialogTimer = 0;
         public float darkAlpha = 0;
         public float endTimer = 0;
+        private String[] configTransfer = new String[2];
 
         public String dialogSpeaker(){
             String t = dialogSpeaker.toString();
@@ -183,11 +187,19 @@ public class DialogBlock extends Block {
         public void speakSound(){
             if(headless || speakSound == Sounds.none) return;
             char t = dialogChar();
-            if(!InitDialogSupport.isSpace(t)) speakSound.play(volume);
+            if(!InitDialogSupport.isSpace(t)) speakSound.play(volume * 0.2f);
         }
         public void endSound(){
             if(headless) return;
-            endSound.play(volume);
+            endSound.play(volume * 0.2f);
+        }
+        public void tapSound(){
+            if(headless) return;
+            tapSound.play(volume);
+        }
+        public void startSound(){
+            if(headless) return;
+            startSound.play(volume);
         }
         public boolean autoEnd(){
             return autoMode() && endTimer > 120f + dialogText().length() * 1.5f;
@@ -198,6 +210,9 @@ public class DialogBlock extends Block {
             super.update();
             //禁用=显示对话中
             if(!enabled && team != Team.derelict){
+                if(!dialogSpeaker.isEmpty() && dialogTimer <= 0 && dialogIndex >= dialogText().length()){
+                    startSound();
+                }
                 boolean tap = false;
                 if(lastTap != InitDialogSupport.tap()){
                     if(InitDialogSupport.tap()){
@@ -212,9 +227,13 @@ public class DialogBlock extends Block {
                     if(dialogIndex <= 0) {
                         //结束
                         enabled = true;
+                        tapSound();
                     }
                     //跳过
-                    if(dialogIndex > 0) endSound();
+                    if(dialogIndex > 0) {
+                        endSound();
+                        tapSound();
+                    }
                     dialogIndex = 0;
                 }
                 //忽略刚触发对话时的一次点击
@@ -266,6 +285,10 @@ public class DialogBlock extends Block {
         @Override
         public boolean shouldShowConfigure(Player player){
             return accessible();
+        }
+        @Override
+        public String[] config(){
+            return configTransfer;
         }
         @Override
         public void drawSelect(){
@@ -340,7 +363,7 @@ public class DialogBlock extends Block {
             if(dialogIndex <= 0 && (Time.time % 40f < 20f)){
                 Draw.color();
                 float size = cw * 0.01f * 3f;
-                Draw.rect(endRegion, tx + len + size / 2, ty2 - hei + size * 0.55f, size, size, -90f);
+                Draw.rect(endRegion, tx + len + size / 2, ty2 - hei + size * 0.45f, size, size, -90f);
             }
 
             Draw.color();
@@ -371,7 +394,7 @@ public class DialogBlock extends Block {
         public void buildConfiguration(Table table){
             TextButton speakerButton = new TextButton(Core.bundle.format("dialogblock.editspeaker"), Styles.flatTogglet);
             speakerButton.changed(() -> {
-                lastEdited = 0;
+                configTransfer[1] = dialogText.toString();
                         if (mobile) {
                             var contents = dialogSpeaker;
                             Core.input.getTextInput(new Input.TextInput() {{
@@ -379,7 +402,10 @@ public class DialogBlock extends Block {
                                 multiline = true;
                                 maxLength = veryBig;
                                 accepted = str -> {
-                                    if (!str.contentEquals(contents)) configure(str);
+                                    if (!str.contentEquals(contents)){
+                                        configTransfer[0] = str;
+                                        configure(configTransfer);
+                                    }
                                 };
                             }});
                         } else {
@@ -402,7 +428,10 @@ public class DialogBlock extends Block {
                             dialog.cont.row();
                             dialog.cont.label(() -> a.getText().length() + " / " + veryBig).color(Color.lightGray);
                             dialog.buttons.button("@ok", () -> {
-                                if (!a.getText().contentEquals(dialogSpeaker)) configure(a.getText());
+                                if (!a.getText().contentEquals(dialogSpeaker)){
+                                    configTransfer[0] = a.getText();
+                                    configure(configTransfer);
+                                }
                                 dialog.hide();
                             }).size(130f, 60f);
                             dialog.update(() -> {
@@ -419,7 +448,7 @@ public class DialogBlock extends Block {
             );
             TextButton textButton = new TextButton(Core.bundle.format("dialogblock.edittext"), Styles.flatTogglet);
             textButton.changed(() -> {
-                lastEdited = 1;
+                configTransfer[0] = dialogSpeaker.toString();
                         if (mobile) {
                             var contents = dialogText;
                             Core.input.getTextInput(new Input.TextInput() {{
@@ -427,7 +456,10 @@ public class DialogBlock extends Block {
                                 multiline = true;
                                 maxLength = veryBig;
                                 accepted = str -> {
-                                    if (!str.contentEquals(contents)) configure(str);
+                                    if (!str.contentEquals(contents)){
+                                        configTransfer[1] = str;
+                                        configure(configTransfer);
+                                    }
                                 };
                             }});
                         } else {
@@ -450,7 +482,10 @@ public class DialogBlock extends Block {
                             dialog.cont.row();
                             dialog.cont.label(() -> a.getText().length() + " / " + veryBig).color(Color.lightGray);
                             dialog.buttons.button("@ok", () -> {
-                                if (!a.getText().contentEquals(dialogText)) configure(a.getText());
+                                if (!a.getText().contentEquals(dialogText)){
+                                    configTransfer[1] = a.getText();
+                                    configure(configTransfer);
+                                }
                                 dialog.hide();
                             }).size(130f, 60f);
                             dialog.update(() -> {
@@ -465,8 +500,8 @@ public class DialogBlock extends Block {
                         textButton.setChecked(false);
                     }
             );
-            table.add(speakerButton).height(40f).width(160f).row();
-            table.add(textButton).height(40f).width(160f);
+            table.add(speakerButton).height(40f).width(140f).row();
+            table.add(textButton).height(40f).width(140f);
         }
         @Override
         public boolean onConfigureBuildTapped(Building other){
@@ -493,6 +528,8 @@ public class DialogBlock extends Block {
             dialogSpeaker.append(read.str());
             dialogText.setLength(0);
             dialogText.append(read.str());
+            configTransfer[0] = dialogSpeaker.toString();
+            configTransfer[1] = dialogText.toString();
         }
     }
 }
