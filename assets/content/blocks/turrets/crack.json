@@ -297,6 +297,14 @@
       "lightningDamage": 20,
       "lightningLength": 9,
       "hitShake": 1
+    },
+    "catalyzon": {
+      "type": "VanillaExpansion.expand.bullets.DamnYouAnukenBulletType",
+      "reloadMultiplier": 0.01,
+      "rangeChange": 360,
+      "ammoMultiplier": 1,
+      "hitSound": "poop",
+      "despawnSound": "poop"
     }
   },
   "shoot": {

@@ -2065,7 +2065,7 @@ public class MultiCrafter extends HeatCrafter {
             }
             float camSize = Math.max(Core.camera.width, Core.camera.height);
             float iconSize = Math.min(2f * tilesize, camSize * (194f / 3072f) * (Vars.mobile ? 2f : 1f));
-            float iconRingThick = iconSize * 0.04f;
+            float iconRingThick = iconSize * 0.055f;
             float iconY = y - productOffset;
             Color iconColor = team.color;
             float iconRegionSize = (iconSize - 2 * iconRingThick) / 1.415f;
@@ -2075,7 +2075,7 @@ public class MultiCrafter extends HeatCrafter {
             float iconR = iconSize * 0.5f;
             float innerR = innerBaseSize / 2f;
             float innerStroke = iconSize * 0.02f;
-            float colorStroke = (iconSize - iconRingThick) * 0.5f;
+            float colorStroke = (iconSize - iconRingThick * 0.8f) * 0.5f;
             if(lastRunningRecipe.shownProduct != null && lastRunningRecipe.showProduct){
                 TextureRegion icon = lastRunningRecipe.shownProduct.uiIcon;
                 if(lastRunningRecipe.shownProduct instanceof Item i){
