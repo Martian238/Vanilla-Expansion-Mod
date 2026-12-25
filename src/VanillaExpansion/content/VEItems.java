@@ -68,6 +68,7 @@ public class VEItems {
         //纯装饰
         test7 = new CustomItem("test7", Color.valueOf("676767"));
          */
+        /*
         iron = new Item("iron", Color.valueOf("a8a8a8")){{
             hardness = 2;
             cost = 0.8f;
@@ -81,6 +82,7 @@ public class VEItems {
             healthScaling = 0.15f;
             databaseTag = "basic-item";
         }};
+         */
         manganese = new Item("manganese", Color.valueOf("E35745FF")){{
             hardness = 4;
             cost = 1.3f;
@@ -92,7 +94,7 @@ public class VEItems {
             cost = 1.0f;
             databaseTag = "basic-item";
         }};
-        proximaOreItems.addAll(iron, uranium, manganese, gold);
+        proximaOreItems.addAll(manganese, gold);
         /*
         plutonium238BerylliumSource = new RBMKRodItem("plutonium238-beryllium-source", new Color(0.2f, 0.3f, 0.8f)){{
             isNeutronSource = true;
