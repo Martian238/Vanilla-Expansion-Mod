@@ -1,4 +1,5 @@
 package VanillaExpansion.content;
+import VanillaExpansion.expand.effects.SkyLightningNewEffect;
 import VanillaExpansion.expand.world.block.defense.TestPullRequestForceProjector;
 import arc.*;
 import arc.graphics.*;
@@ -111,6 +112,11 @@ public class CustomFx{
     skyLightning = new Effect(45f, 8000f, e -> {
         float fout = Mathf.clamp(e.fout() * 1.5f - 0.5f);
         float stroke = 2.5f * tilesize;
+        boolean hasLinks = true;
+        if(e.data instanceof SkyLightningNewEffect.SkyLightningData d){
+            stroke = d.stroke;
+            hasLinks = d.links;
+        }
         float height = Core.camera.height * 0.5f - e.y + Core.camera.position.y;
         float max = 1000f * tilesize;
         //取种间隔
@@ -159,9 +165,11 @@ public class CustomFx{
             subPoints.add(new Vec2(px, py));
         }
         Seq<Vec2> links = new Seq<>();
-        for(int i = 1; i < points.size - 2; i++){
-            if(Mathf.randomSeed((long) e.id * 3 + i, 1f) < 0.85f) continue;
-            links.add(new Vec2(i, Math.min(points.size - 1, i + 1 + Mathf.randomSeed((long) e.id * 4 + i, 15))));
+        if(hasLinks) {
+            for (int i = 1; i < points.size - 2; i++) {
+                if (Mathf.randomSeed((long) e.id * 3 + i, 1f) < 0.85f) continue;
+                links.add(new Vec2(i, Math.min(points.size - 1, i + 1 + Mathf.randomSeed((long) e.id * 4 + i, 15))));
+            }
         }
         Draw.color(e.color);
         Lines.stroke(stroke * Mathf.clamp(fout * 1.5f - 0.5f) * 0.25f);
@@ -176,28 +184,30 @@ public class CustomFx{
             Lines.linePoint(points.get(i));
         }
         Lines.endLine();
-        float startX, startY, endX, endY, lx, ly;
-        int start, end;
-        for(int i = 0; i < links.size; i++){
-            start = Mathf.floor(links.get(i).x);
-            end = Mathf.floor(links.get(i).y);
-            startX = points.get(start).x;
-            startY = points.get(start).y;
-            endX = points.get(end).x;
-            endY = points.get(end).y;
-            Lines.stroke(stroke * 0.33f * fout);
-            Lines.beginLine();
-            Lines.linePoint(startX, startY);
-            for(int j = start + 1; j < end; j++){
-                lx = Mathf.lerp(startX, endX, (float) (j - start) / (end - start));
-                ly = Mathf.lerp(startY, endY, (float) (j - start) / (end - start));
-                sinx = mag * 2f * Mathf.sin(Mathf.PI * (ly / sint - 0.5f * sino));
-                lx += sinx + Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2, 6f * tilesize);
-                ly += Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2 + 1, 4f * tilesize);
-                Lines.linePoint(lx, ly);
+        if(hasLinks) {
+            float startX, startY, endX, endY, lx, ly;
+            int start, end;
+            for (int i = 0; i < links.size; i++) {
+                start = Mathf.floor(links.get(i).x);
+                end = Mathf.floor(links.get(i).y);
+                startX = points.get(start).x;
+                startY = points.get(start).y;
+                endX = points.get(end).x;
+                endY = points.get(end).y;
+                Lines.stroke(stroke * 0.33f * fout);
+                Lines.beginLine();
+                Lines.linePoint(startX, startY);
+                for (int j = start + 1; j < end; j++) {
+                    lx = Mathf.lerp(startX, endX, (float) (j - start) / (end - start));
+                    ly = Mathf.lerp(startY, endY, (float) (j - start) / (end - start));
+                    sinx = mag * 2f * Mathf.sin(Mathf.PI * (ly / sint - 0.5f * sino));
+                    lx += sinx + Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2, 6f * tilesize);
+                    ly += Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2 + 1, 4f * tilesize);
+                    Lines.linePoint(lx, ly);
+                }
+                Lines.linePoint(endX, endY);
+                Lines.endLine();
             }
-            Lines.linePoint(endX, endY);
-            Lines.endLine();
         }
         if(points.size > 1) {
             float x1, y1, x2, y2, randx, randy;
