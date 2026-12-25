@@ -101,6 +101,11 @@ public class MultiCrafter extends HeatCrafter {
     public Color productBaseColor1 = Color.valueOf("323232");
     public Color productBaseColor2 = Color.valueOf("424242");
 
+    //这个厂在地图内的最大个数，填负不限制
+    public int maxCount = -1;
+    //每个核心对上限的增加值，包括初始核心，填负不增加
+    public int maxCountCoreIncrease = -1;
+
 
     public MultiCrafter(String name) {
         super(name);
@@ -556,6 +561,13 @@ public class MultiCrafter extends HeatCrafter {
         if (hasLiquids) stats.add(Stat.liquidCapacity, liquidCapacity, StatUnit.liquidUnits);
         if (hasItems && itemCapacity > 0) stats.add(Stat.itemCapacity, itemCapacity, StatUnit.items);
 
+        if(maxCount >= 0){
+            stats.add(new Stat("buildcountlimit", StatCat.general), maxCount + (Math.max(maxCountCoreIncrease, 0)));
+            if(maxCountCoreIncrease > 0){
+                stats.add(new Stat("buildcountlimit.core", StatCat.general), maxCountCoreIncrease);
+            }
+        }
+
 
 
         stats.add(Stat.output, table -> {
@@ -815,6 +827,9 @@ public class MultiCrafter extends HeatCrafter {
 
     @Override
     public boolean canPlaceOn(Tile tile, Team team, int rotation) {
+        if(maxCount >= 0 && team != null){
+            if(currentCount(team) >= maxCount(team)) return false;
+        }
         for (Recipe rec : recipes) {
             if (rec.attribute != null && rec.minEfficiency >= 0) {
                 float sum = sumAttribute(rec.attribute, tile.x, tile.y);
@@ -823,7 +838,25 @@ public class MultiCrafter extends HeatCrafter {
             }
         }
         return true;
-
+    }
+    @Override
+    public void drawPlace(int x, int y, int rotation, boolean valid){
+        super.drawPlace(x, y, rotation, valid);
+        if(!headless && maxCount >= 0 && player != null){
+            int max = maxCount(player.team());
+            int count = currentCount(player.team()) + 1;
+            if(count > max){
+                drawPlaceText(Core.bundle.format("buildcountlimit.limit",count,max), x, y, false);
+            }else{
+                drawPlaceText(Core.bundle.format("buildcountlimit",count,max), x, y, true);
+            }
+        }
+    }
+    public int maxCount(Team team){
+        return maxCount + (maxCountCoreIncrease > 0 ? team.cores().size * maxCountCoreIncrease : 0);
+    }
+    public int currentCount(Team team){
+        return Groups.build.count(b -> b.block == this && b.team == team);
     }
 
 

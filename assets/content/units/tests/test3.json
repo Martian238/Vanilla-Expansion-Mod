@@ -33,27 +33,48 @@
   "weapons": [
     {
       "name": "test-weapon",
-      "rotate": false,
+      "mirror": false,
       "top": true,
       "x": 4,
       "y": 2.5,
       "recoil": 2,
-      "reload": 17,
+      "reload": 30,
       "rotate": true,
       "shootSound": "pewClassicEdited",
       "ejectEffect": "casing1",
-      "shootY": 3.5,
+      "shootY": 0,
       "bullet": {
+        /*
         "damage": 9,
         "speed": 3,
         "width": 7,
         "height": 9,
         "lifetime": 60
+        */
+        "type": "VanillaExpansion.expand.bullets.MortarBulletType",
+        "speed": 5,
+        "lifetime": 60,
+        "maxHeight": 320,
+        "hitEffect": {
+          "type": "VanillaExpansion.expand.effects.SkyLightningNewEffect",
+          "colorOuter": "ffa665"
+        },
+        "despawnHit": true,
+        "despawnEffect": "none",
+        "staticShootY": 24,
+        "trailLength": 10,
+        "width": 10,
+        "height": 20,
+        "trailWidth": 5,
+        "splashDamage": 100,
+        "splashDamageRadius": 32,
+        "hitShake": 6,
+        "despawnShake": 6,
+        "sprite": "missile-large",
       }
     },
     {
       "name": "test-weapon",
-      "rotate": false,
       "top": true,
       "x": 2.75,
       "y": -3,
@@ -63,6 +84,7 @@
       "shootSound": "pewClassicEdited",
       "ejectEffect": "casing1",
       "shootY": 3.5,
+      "minWarmup": 2,
       "bullet": {
         "damage": -20,
         "speed": 10,

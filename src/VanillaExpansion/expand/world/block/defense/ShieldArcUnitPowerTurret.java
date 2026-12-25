@@ -98,7 +98,9 @@ public class ShieldArcUnitPowerTurret extends PowerTurret {
         deathSound = wreckSound = Sounds.none;
         shadowElevation = 9999;
         hitSize = 0.01f;
+        playerControllable = false;
         hidden = true;
+        envDisabled = 0;
         weapons.add(
                 new Weapon(){{
                     shootSound = Sounds.none;

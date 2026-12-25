@@ -1,0 +1,42 @@
+{
+  "enableDrawStatus": false,
+  "alwaysUnlocked": true,
+  "category": "crafting",
+  "requirements": [ "chromium/1" ],
+  "health": 1,
+  "shownPlanets": [ "phoon" ],
+  "size": 4,
+  "recipe": [
+    {
+      "outputItems": [ "spore-pod/5" ],
+      "craftTime": 300
+    }
+  ],
+  "maxCount": 1,
+  "itemCapacity": 10,
+  "destroySound": "poop",
+  "flammabilityScale": 0,
+  "explosivenessScale": 0,
+  "hasLiquids": false,
+  "liquidCapacity": 0,
+  "createRubble": false,
+  "destroyEffect": "none",
+  "envDisabled": 0,
+  "canPickup": false,
+  "ambientSound": "none",
+  "drawCracks": false,
+  "baseShake": 0,
+  "placeableLiquid": true,
+  "priority": -10,
+  "underBullets": true,
+  "solid": false,
+  "canOverdrive": false,
+  "obstructsLight": false,
+  "buildTime": 60,
+  "placeEffect": "none",
+  "breakEffect": "none",
+  "allowDerelictRepair": false,
+  "rebuildable": false,
+  "placeSound": "none",
+  "breakSound": "none"
+}

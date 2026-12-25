@@ -151,6 +151,7 @@ public class VEJSBlocks {
         new GenericCrafter("phase-loom");
         new GenericCrafter("surge-coagulator");
         new GenericCrafter("warper");
+        new MultiCrafter("phoon-free-spore");
         // group 11 火星红尘系列
         new GenericCrafter("blast-furnace");
         new GenericCrafter("multi-furnace");

@@ -108,6 +108,141 @@ public class CustomFx{
             Lines.endLine();
         }
     }),
+    skyLightning = new Effect(45f, 8000f, e -> {
+        float fout = Mathf.clamp(e.fout() * 1.5f - 0.5f);
+        float stroke = 2.5f * tilesize;
+        float height = Core.camera.height * 0.5f - e.y + Core.camera.position.y;
+        float max = 1000f * tilesize;
+        //取种间隔
+        float interval = 10f * tilesize;
+        //正弦波周期长度
+        float sint = 90f * tilesize;
+        //正弦波下偏移周期数
+        float sino = 0.3f * e.fout(Interp.pow2In);
+        //正弦波振幅
+        float mag = 3.5f * tilesize;
+        //取种随机波动的范围
+        float grx = 7.5f * tilesize;
+        float gry = 2.5f * tilesize;
+        //取种随机大尺度波动的范围
+        float lrx = 60f * tilesize;
+        float lry = 10f * tilesize;
+        float lri = 60f * tilesize;
+        //完全随机振动的范围
+        float sr = 1f * tilesize;
+        //细条范围倍率
+        float submul = 3f;
+        //落点正弦波收缩区域高度范围
+        float sh = 90f * tilesize;
+        Seq<Vec2> points = Seq.with(new Vec2(e.x, e.y));
+        Seq<Vec2> subPoints = Seq.with(new Vec2(e.x, e.y));
+        float px, py, sinprog, h, sinx, lup, ldown, lprog;
+        for(int i = 0; i * interval < Math.min(height, max) + 2 * interval; i++){
+            h = i * interval + interval;
+            sinprog = Mathf.clamp(h / sh);
+            sinx = mag * sinprog * Mathf.sin(Mathf.PI2 * (h / sint - sino));
+            px = e.x + sinx + Mathf.randomSeedRange(e.id + (long) i * 2, grx);
+            py = e.y + h + Mathf.randomSeedRange(e.id + 1 + (long) i * 2, gry);
+            lprog = h % lri;
+            ldown = h - lprog;
+            lup = h - lprog + lri;
+            px += Mathf.lerp(h <= lri ? 0 : Mathf.randomSeedRange(e.id + Mathf.floor(ldown), lrx),
+                        Mathf.randomSeedRange(e.id + Mathf.floor(lup), lrx), lprog / lri);
+            py += Mathf.lerp(h <= lri ? 0 : Mathf.randomSeedRange(e.id + Mathf.floor(ldown), lry),
+                        Mathf.randomSeedRange(e.id + Mathf.floor(lup), lry), lprog / lri);
+            px += Mathf.range(sr) * fout;
+            py += Mathf.range(sr) * fout;
+            points.add(new Vec2(px, py));
+            if(Mathf.randomSeed((long) e.id * 2 + i, 1f) >= 0.8f) continue;
+            px += Mathf.range(sr) * fout * submul;
+            py += Mathf.range(sr) * fout * submul;
+            subPoints.add(new Vec2(px, py));
+        }
+        Seq<Vec2> links = new Seq<>();
+        for(int i = 1; i < points.size - 2; i++){
+            if(Mathf.randomSeed((long) e.id * 3 + i, 1f) < 0.85f) continue;
+            links.add(new Vec2(i, Math.min(points.size - 1, i + 1 + Mathf.randomSeed((long) e.id * 4 + i, 15))));
+        }
+        Draw.color(e.color);
+        Lines.stroke(stroke * Mathf.clamp(fout * 1.5f - 0.5f) * 0.25f);
+        Lines.beginLine();
+        for(int i = 0; i < subPoints.size; i++){
+            Lines.linePoint(subPoints.get(i));
+        }
+        Lines.endLine();
+        Lines.stroke(stroke * fout * fout);
+        Lines.beginLine();
+        for(int i = 0; i < points.size; i++){
+            Lines.linePoint(points.get(i));
+        }
+        Lines.endLine();
+        float startX, startY, endX, endY, lx, ly;
+        int start, end;
+        for(int i = 0; i < links.size; i++){
+            start = Mathf.floor(links.get(i).x);
+            end = Mathf.floor(links.get(i).y);
+            startX = points.get(start).x;
+            startY = points.get(start).y;
+            endX = points.get(end).x;
+            endY = points.get(end).y;
+            Lines.stroke(stroke * 0.33f * fout);
+            Lines.beginLine();
+            Lines.linePoint(startX, startY);
+            for(int j = start + 1; j < end; j++){
+                lx = Mathf.lerp(startX, endX, (float) (j - start) / (end - start));
+                ly = Mathf.lerp(startY, endY, (float) (j - start) / (end - start));
+                sinx = mag * 2f * Mathf.sin(Mathf.PI * (ly / sint - 0.5f * sino));
+                lx += sinx + Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2, 6f * tilesize);
+                ly += Mathf.randomSeedRange((long) e.id * 5 + (long) j * 2 + 1, 4f * tilesize);
+                Lines.linePoint(lx, ly);
+            }
+            Lines.linePoint(endX, endY);
+            Lines.endLine();
+        }
+        if(points.size > 1) {
+            float x1, y1, x2, y2, randx, randy;
+            float prog = Mathf.clamp(e.fin() * 3 - 2);
+            float prog2 = Mathf.clamp(e.fout() * 2);
+            Draw.alpha(prog2);
+            Lines.stroke(stroke * 0.5f * prog2);
+            float prog3 = (1 - prog2) * (1 - prog2);
+            for (int i = 0; i + 1 < points.size; i++) {
+                Vec2 p1 = points.get(i);
+                Vec2 p2 = points.get(i + 1);
+                x1 = Mathf.lerp(p1.x, p2.x, prog * 0.5f);
+                y1 = Mathf.lerp(p1.y, p2.y, prog * 0.5f);
+                x2 = Mathf.lerp(p2.x, p1.x, prog * 0.5f);
+                y2 = Mathf.lerp(p2.y, p1.y, prog * 0.5f);
+                randx = Mathf.randomSeedRange(e.id + (long) i * 2, stroke * 1.5f) * prog3;
+                randy = Mathf.randomSeedRange(e.id + (long) i * 2 + 1, stroke * 0.5f) * prog3;
+                x1 += randx;
+                x2 += randx;
+                y1 += randy;
+                y2 += randy;
+                Lines.line(x1, y1, x2, y2);
+            }
+        }
+        Draw.color(Color.white);
+        Lines.stroke(stroke * fout * fout * 0.5f);
+        Lines.beginLine();
+        for(int i = 0; i < points.size; i++){
+            Lines.linePoint(points.get(i));
+        }
+        Lines.endLine();
+    }),
+    mortarShoot = new Effect(60f, 40f, e -> {
+        color(e.color);
+        Lines.stroke(1.25f*e.fout());
+        float mul = 1;
+        float spread = 15f * mul + 5f;
+        float prog = e.fin() * e.fout() * 4;
+        rand.setSeed(e.id);
+        for(int i = 0; i < 20 * mul; i++){
+            float ang = e.rotation + rand.range(10f);
+            v.trns(ang, rand.random(e.fin() * 55f));
+            Lines.lineAngle(e.x + v.x / 2 + rand.range(spread) * e.fin(), e.y + v.y * prog + rand.range(spread) * prog + 20 * prog, ang, e.fout() * 10f * rand.random(1f));
+        }
+    }),
     shieldBreakProjector = new Effect(40, e -> {
         color(e.color);
         stroke(3f * e.fout());

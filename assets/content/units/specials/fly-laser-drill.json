@@ -39,6 +39,8 @@
   "mineItems": {
     "add": [ "thorium","aluminium","quartz","chromium","cobalt","ferrum","silver","tantalum","beryllium","graphite","tungsten","motiphite","technolite","chrysopite","finallite" ]
   },
+  "drawBody": false,
+  "itemOffsetY": 0,
   "weapons": [
     {
       "alwaysShooting": true,
@@ -68,45 +70,16 @@
       },
       "parts": [
         {
-          "type": "RegionPart",
+          "type": "VanillaExpansion.expand.parts.AutoShadingPart",
           "suffix": "fly-laser-drill-rotator",
+          "outline": false,
           "progress": "reload",
           "moveRot": -90,
           "rotation": 90,
           "mirror": false,
-          "color": "ffffff00",
-          "colorTo": "ffffffff"
-        },
-        {
-          "type": "RegionPart",
-          "suffix": "fly-laser-drill-rotator",
-          "progress": "reload",
-          "rotation": 0,
-          "moveRot": -90,
-          "mirror": false,
-          "color": "ffffffff",
-          "colorTo": "ffffff00"
+          "layer": 90.0001
         }
       ]
-    },
-    {
-      "name": "fly-laser-drill-top",
-      "controllable": false,
-      "alwaysShooting": true,
-      "rotate": false,
-      "reload": 90,
-      "x": 0,
-      "y": 0,
-      "mirror": false,
-      "shootSound": "none",
-      "ejectEffect": "none",
-      "noAttack": true,
-      "display": false,
-      "recoil": 0,
-      "top": false,
-      "minWarmup": 2,
-      "shootY": 0,
-      "inaccuracy": 360
     }
   ],
   "parts": [
@@ -121,15 +94,20 @@
       "useProgress": false
     },
     {
-      "type": "EffectSpawnerPart",
-      "x": 0,
-      "y": 0,
-      "width": 24,
-      "height": 24,
-      "effectChance": 0.00165,
-      "effect": "mineBig",//mine
-      "useProgress": false,
-      "effectColor": "bf92f9"
+      "type": "VanillaExpansion.expand.parts.AutoShadingPart",
+      "suffix": "-body",
+      "outline": false
+    },
+    {
+      "type": "VanillaExpansion.expand.parts.AutoShadingPart",
+      "suffix": "-top",
+      "outline": false,
+      "layer": 90.0002
+    }
+  ],
+  "abilities": [
+    {
+      "type": "VanillaExpansion.expand.abilities.FlyLaserDrillAbility"
     }
   ]
 }
