@@ -31,9 +31,7 @@
       "incendAmount": 16,
       "incendSpread": 64,
       "incendChance": 1,
-      "despawnHit": true,
-      "smokeEffect": "none",
-      "despawnEffect": "none",
+      "despawnHit": true, "smokeEffect": "none", "despawnEffect": "none",
       "shootEffect": {
         "type": "VanillaExpansion.expand.effects.SkyLightningNewEffect",
         "shootMortar": true,
@@ -44,8 +42,7 @@
       "hitEffect": {
         "type": "SoundEffect",
         "sound": "roFlyingBombExplode",
-        "maxPitch": 1, "minPitch": 1,
-        "maxVolume": 0.8, "minVolume": 0.8,
+        "maxPitch": 1, "minPitch": 1, "maxVolume": 0.7, "minVolume": 0.7,
         "effect": [
           {
             "type": "ExplosionEffect",
@@ -64,34 +61,17 @@
             "lifetime": 40
           },
           {
-            "particles": 1,
-            "cone": 0,
-            "region": "ve-circle-soft",
-            "sizeFrom": 160,
-            "sizeTo": 160,
+            "particles": 1, "cone": 0, "region": "ve-circle-soft", "sizeFrom": 160, "sizeTo": 160,
             "colorFrom": "ffffff88",
             "colorTo": "ffa66500",
-            "lifetime": 12,
-            "interp": "linear",
-            "length": 0,
-            "baseLength": 0,
             "lightColor": "ffa665",
-            "layer": 120
+            "lifetime": 12, "interp": "linear", "length": 0, "baseLength": 0, "layer": 120
           },
           {
-            "type": "ParticleEffect",//scorch
-            "clip": 1600,
-            "region": "ve-circle-soft",
-            "particles": 3,
-            "length": 0,
-            "baseLength": 32,
-            "sizeFrom": 60,
-            "sizeTo": 60,
-            "colorFrom": "00000040",
-            "colorTo": "00000000",
-            "interp": "circleIn",
-            "lifetime": 600,
-            "layer": 10
+            "type": "ParticleEffect","clip": 1600,
+            "region": "ve-circle-soft", "particles": 3, "length": 0, "baseLength": 32,
+            "sizeFrom": 60, "sizeTo": 60, "colorFrom": "00000040", "colorTo": "00000000",
+            "interp": "circleIn", "lifetime": 600, "layer": 10
           }
         ]
       }
