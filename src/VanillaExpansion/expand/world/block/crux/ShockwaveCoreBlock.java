@@ -196,8 +196,8 @@ public class ShockwaveCoreBlock extends CoreBlock {
                 Draw.z(Layer.fogOfWar - 0.9f);
                 Draw.color(Color.black);
                 for(int i = 0; i < max; i++){
-                    float r = darkOrbRad * 0.75f + darkOrbRad * 0.1f * (i / max);
-                    float a = Mathf.pow(1f - i / max, 2f);
+                    float r = darkOrbRad * 0.75f + darkOrbRad * 0.15f * (i / max);
+                    float a = Mathf.pow(1f - i / max, 1f);
                     Draw.alpha(a);
                     Fill.circle(ox, oy, r);
                 }

@@ -2,6 +2,7 @@ package VanillaExpansion.expand.parts;
 
 import arc.graphics.Color;
 import arc.graphics.g2d.Draw;
+import arc.graphics.g2d.Fill;
 import arc.math.Mathf;
 import arc.struct.Seq;
 import arc.util.Time;
@@ -24,6 +25,7 @@ public class DarkOrbPart extends DrawPart {
     public float shakeScl = 0.3f;
     public float shakeMag = -1;
     public float randomMag = -1;
+    public float randomStandard = 8.5f;
     public Color color = Color.valueOf("98ffa9");
     public float layer = Layer.effect;
     public float darkLayer = Layer.fogOfWar - 0.9f;
@@ -66,12 +68,23 @@ public class DarkOrbPart extends DrawPart {
         ox = Tmp.v1.x;
         oy = Tmp.v1.y;
         or += mr;
+        if(or <= 0) return;
         if(randomMag > 0 && !state.isPaused()){
-            ox += Mathf.range(randomMag);
-            oy += Mathf.range(randomMag);
+            ox += Mathf.range(randomMag) * (or / randomStandard);
+            oy += Mathf.range(randomMag) * (or / randomStandard);
         }
         if(shakeMag > 0){
             or += shakeMag * Mathf.sin(Time.time / shakeScl);
+        }
+        Fill.circle(ox, oy, or);
+        Draw.z(Layer.fogOfWar - 0.9f);
+        Draw.color(Color.black);
+        float max = 10;
+        for(int i = 0; i < max; i++){
+            float r = or * 0.75f + or * 0.15f * (i / max);
+            float a = Mathf.pow(1f - i / max, 1f);
+            Draw.alpha(a);
+            Fill.circle(ox, oy, r);
         }
     }
 }
