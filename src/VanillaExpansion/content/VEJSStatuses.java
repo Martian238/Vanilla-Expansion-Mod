@@ -23,7 +23,7 @@ public class VEJSStatuses {
             //环境
             blown, dusty, frozen,
             //作战
-            fusing, combusting, frosted, restraints, plasma, captured, sodiumified, silverified, watermelon, zenithShielded, pog,
+            fusing, combusting, frosted, restraints, plasma, captured, sodiumified, silverified, chargeInterrupt, watermelon, zenithShielded, pog,
             //属性
             coordinate, interrupted, resonant, dysharmony, biological,
             //隐藏
@@ -31,7 +31,7 @@ public class VEJSStatuses {
             drag, exhausted, fungitronFast, killed, plasmaOrange, sentryAlert, sentrySeen,
             thunderCharging, warpChargingGeneral, zentackWeakness,
             charging, suppressed, omegaWeak,
-            caught, fakeBoss;
+            caught, fakeBoss, chargeInterruptActive;
     public static void load(){
         blown = new VEStatusEffect("blown"){
             @Override
@@ -161,6 +161,20 @@ public class VEJSStatuses {
                 reaction(u, biological, false, true, 35f, null);
                 //银覆-潮湿 造成冻结
                 transfer(u, wet, true, true, freezing, 60f, null);
+            }
+        };
+        chargeInterrupt = new VEStatusEffect("charge-interrupt"){
+            {
+                color = StatusEffects.boss.color;
+                reactive = true;
+            }
+            @Override
+            public void applied(Unit unit, float time, boolean extend){
+                Time.run(0f, () -> {
+                    if(unit.isAdded() && !unit.dead()){
+                        unit.apply(chargeInterruptActive, 60f);
+                    }
+                });
             }
         };
         watermelon = new VEStatusEffect("watermelon"){
@@ -314,6 +328,7 @@ public class VEJSStatuses {
         walking = new VEStatusEffect("walking"){
             {
                 hideDatabase = true;
+                show = false;
             }
             @Override
             public void reactions(Unit u){
@@ -333,10 +348,12 @@ public class VEJSStatuses {
         }};
         dashing = new VEStatusEffect("dashing"){{
             hideDatabase = true;
+            show = false;
         }};
         drag = new VEStatusEffect("drag"){
             {
                 hideDatabase = true;
+                show = false;
             }
             @Override
             public void reactions(Unit u){
@@ -349,9 +366,11 @@ public class VEJSStatuses {
         }};
         fungitronFast = new VEStatusEffect("fungitron-fast"){{
             hideDatabase = true;
+            show = false;
         }};
         killed = new VEStatusEffect("killed"){{
             hideDatabase = true;
+            show = false;
         }};
         plasmaOrange = new VEStatusEffect("plasma-status-orange"){
             {
@@ -373,10 +392,12 @@ public class VEJSStatuses {
         };
         sentryAlert = new VEStatusEffect("sentry-alert"){{
             hideDatabase = true;
+            show = false;
         }};
         sentrySeen = new VEStatusEffect("sentry-seen"){
             {
                 hideDatabase = true;
+                show = false;
             }
             @Override
             public void reactions(Unit u){
@@ -386,18 +407,23 @@ public class VEJSStatuses {
         };
         thunderCharging = new VEStatusEffect("thunder-charging"){{
             hideDatabase = true;
+            show = false;
         }};
         warpChargingGeneral = new VEStatusEffect("warp-charging-general"){{
             hideDatabase = true;
+            show = false;
         }};
         zentackWeakness = new VEStatusEffect("zentack-weakness-status"){{
             hideDatabase = true;
+            show = false;
         }};
         charging = new VEStatusEffect("charging"){{
             hideDatabase = true;
+            show = false;
         }};
         suppressed = new VEStatusEffect("suppressed"){{
             hideDatabase = true;
+            show = false;
         }};
 
         omegaWeak = new VEStatusEffect("omega-weak"){{
@@ -405,6 +431,7 @@ public class VEJSStatuses {
             damageMultiplier = 0.25f;
             hideDatabase = true;
             generateIcons = false;
+            show = false;
         }};
         caught = new VEStatusEffect("caught"){{
             color = Color.valueOf("ff835e");
@@ -418,6 +445,13 @@ public class VEJSStatuses {
             permanent = true;
             hideDatabase = true;
             generateIcons = false;
+            show = false;
+        }};
+        chargeInterruptActive = new VEStatusEffect("charge-interrupt-active"){{
+            color = StatusEffects.boss.color;
+            hideDatabase = true;
+            generateIcons = false;
+            show = false;
         }};
     }
 

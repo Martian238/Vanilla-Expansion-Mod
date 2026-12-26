@@ -14,6 +14,7 @@ import VanillaExpansion.expand.ui.HotbarUI;
 import VanillaExpansion.expand.world.block.RectangleBlock;
 import VanillaExpansion.expand.world.block.defense.ShieldArcUnitPowerTurret;
 import VanillaExpansion.expand.world.block.distribution.ParcelNetwork;
+import VanillaExpansion.ui.VEFontIcons;
 import VanillaExpansion.ui.VEFonts;
 import VanillaExpansion.ui.VEStyles;
 import VanillaExpansion.ui.bossrush.BossRushRegistry;
@@ -146,6 +147,7 @@ public class VanillaExpansionMod extends Mod {
                 // 启动即解锁
                 //AchievementRegistry.unlock("first-launch");
                 VEAchievements.load();
+                VEFontIcons.load();
             });
         });
         /*
@@ -188,7 +190,6 @@ public class VanillaExpansionMod extends Mod {
         VEFonts.loadFonts();
         //VEModifiedUnitTypes.load();
         VESettings.load();
-        //VEFontIcons.load();
 
         Fi root = Vars.mods.getMod(VanillaExpansionMod.class).root;
         Log.info("Mod assets: " + Arrays.toString(root.list()));
