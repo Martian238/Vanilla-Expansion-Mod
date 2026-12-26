@@ -6,6 +6,7 @@ import arc.math.geom.Vec2;
 import arc.struct.ObjectIntMap;
 import arc.struct.ObjectMap;
 import arc.struct.Seq;
+import arc.util.Log;
 import arc.util.Reflect;
 import arc.util.Scaling;
 import mindustry.Vars;
@@ -17,6 +18,8 @@ import static mindustry.ui.Fonts.registerIcon;
 
 public class VEFontIcons {
     public static void load(){
+
+        if(Fonts.def == null || Fonts.outline == null) return;
 
         ContentType[] types = {ContentType.status, ContentType.unit};
         int startChar = 0xE000 + 1;
