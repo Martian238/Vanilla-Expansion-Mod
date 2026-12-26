@@ -50,6 +50,9 @@
       "toilet": true,
       "loopSound": "toiletSong",
       "loopSoundVolume": 0.5
+    },
+    {
+      "type": "VanillaExpansion.expand.abilities.ToiletFlushAbility"
     }
   ],
   "weapons": [

@@ -1,5 +1,7 @@
 package VanillaExpansion.ui;
 
+import arc.Core;
+import arc.graphics.Texture;
 import arc.graphics.g2d.Font;
 import arc.graphics.g2d.TextureRegion;
 import arc.math.geom.Vec2;
@@ -17,15 +19,22 @@ import mindustry.ui.Fonts;
 import static mindustry.ui.Fonts.registerIcon;
 
 public class VEFontIcons {
+
+    public static ObjectMap<String, Character> emojiMap = new ObjectMap<>();
+
     public static void load(){
 
-        if(Fonts.def == null || Fonts.outline == null) return;
+        if(Fonts.def == null || Fonts.outline == null){
+            Log.err("Fonts not loaded");
+            return;
+        }
 
         ContentType[] types = {ContentType.status, ContentType.unit};
         int startChar = 0xE000 + 1;
         int endChar = 0xF8FF;
         int size = (int)(Fonts.def.getData().lineHeight/Fonts.def.getData().scaleY);
         Seq<Font> fonts = Seq.with(Fonts.def, Fonts.outline);
+        emojiMap.clear();
 
         int id = startChar;
         for(var type : types){
@@ -70,6 +79,7 @@ public class VEFontIcons {
                         unicode.put(u.name, finalId);
                         ObjectMap<String, String> string = Reflect.get(Fonts.class, "stringIcons");
                         string.put(u.name,((char) (int) finalId)+"");
+                        emojiMap.put(u.name, (char)finalId);
                     } catch (Exception ignored) {}
                     id++;
                     if(id > endChar) break;

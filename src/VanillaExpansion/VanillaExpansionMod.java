@@ -133,6 +133,7 @@ public class VanillaExpansionMod extends Mod {
         });
 
         Events.on(EventType.ClientLoadEvent.class, e -> {
+            //VEFontIcons.load();
             Time.runTask(50f, () -> {
                 // 神秘启动成就
                 /*
@@ -147,7 +148,6 @@ public class VanillaExpansionMod extends Mod {
                 // 启动即解锁
                 //AchievementRegistry.unlock("first-launch");
                 VEAchievements.load();
-                VEFontIcons.load();
             });
         });
         /*

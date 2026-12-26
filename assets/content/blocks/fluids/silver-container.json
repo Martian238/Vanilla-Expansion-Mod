@@ -8,5 +8,6 @@
   },
   "size": 2,
   "solid": true,
-  "shownPlanets": [ "sitrullus","maress","thavina" ]
+  "shownPlanets": [ "sitrullus","maress","thavina" ],
+  "liquidPadding": 2
 }

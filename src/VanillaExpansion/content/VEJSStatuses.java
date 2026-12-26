@@ -1,4 +1,5 @@
 package VanillaExpansion.content;
+import VanillaExpansion.ui.VEFontIcons;
 import arc.Core;
 import arc.graphics.Color;
 import arc.math.Mathf;
@@ -12,6 +13,7 @@ import mindustry.entities.units.StatusEntry;
 import mindustry.gen.Unit;
 import mindustry.graphics.Pal;
 import mindustry.type.StatusEffect;
+import mindustry.ui.Fonts;
 import mindustry.ui.Styles;
 import mindustry.world.meta.Stat;
 import mindustry.world.meta.StatUnit;
@@ -478,6 +480,13 @@ public class VEJSStatuses {
         public VEStatusEffect(String name){
             super(name);
             generateIcons = false;
+        }
+
+        public String emoji(){
+            return String.valueOf((char) VEFontIcons.emojiMap.get(this.name));
+        }
+        public int emojiChar(){
+            return VEFontIcons.emojiMap.get(this.name);
         }
 
         @Override
