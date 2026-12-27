@@ -10,7 +10,7 @@
   "absorbLasers": true,
   "schematicPriority": 10,
   "size": 2,
-  "laserRange": 6,
+  "laserRange": 2,
   "maxNodes": 8,
   "autolink": false,
   "laserColor2": "cbd97f",

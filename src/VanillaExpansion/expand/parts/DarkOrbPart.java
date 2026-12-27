@@ -5,6 +5,7 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.math.Mathf;
 import arc.struct.Seq;
+import arc.util.Log;
 import arc.util.Time;
 import arc.util.Tmp;
 import mindustry.entities.part.DrawPart;
@@ -20,17 +21,23 @@ public class DarkOrbPart extends DrawPart {
     public float moveX = 0;
     public float moveY = 0;
     public PartProgress progress = PartProgress.warmup;
-    public float radius = 8.5f;
+    public PartProgress randomProgress = PartProgress.life;
+    public float radius = 12.5f;
     public float radiusChange = 0;
-    public float shakeScl = 0.3f;
+    public float shakeScl = 0.5f;
     public float shakeMag = -1;
     public float randomMag = -1;
-    public float randomStandard = 8.5f;
+    public float randomStandard = 12.5f;
     public Color color = Color.valueOf("98ffa9");
     public float layer = Layer.effect;
     public float darkLayer = Layer.fogOfWar - 0.9f;
     public boolean clampProgress = true;
     public boolean useProgress = true;
+    public boolean useRandomProgress = false;
+    public float growX = 0;
+    public float growY = 0;
+    public PartProgress growProgress = PartProgress.warmup;
+    public boolean useGrowProgress = false;
 
     public class OrbMove {
         public float x, y, r;
@@ -64,24 +71,26 @@ public class DarkOrbPart extends DrawPart {
                 }
             }
         }
-        Tmp.v1.set(x + mx, y + my).rotateRadExact((params.rotation - 90) * Mathf.degRad);
-        ox = Tmp.v1.x;
-        oy = Tmp.v1.y;
+        Tmp.v1.set(mx, my).rotateRadExact((params.rotation - 90) * Mathf.degRad);
+        ox = params.x + Tmp.v1.x;
+        oy = params.y + Tmp.v1.y;
         or += mr;
         if(or <= 0) return;
         if(randomMag > 0 && !state.isPaused()){
-            ox += Mathf.range(randomMag) * (or / randomStandard);
-            oy += Mathf.range(randomMag) * (or / randomStandard);
+            float mul = useRandomProgress ? randomProgress.getClamp(params, clampProgress) : 1;
+            ox += Mathf.range(randomMag) * (or / randomStandard) * mul;
+            oy += Mathf.range(randomMag) * (or / randomStandard) * mul;
         }
         if(shakeMag > 0){
             or += shakeMag * Mathf.sin(Time.time / shakeScl);
+            or = Math.max(0, or);
         }
         Fill.circle(ox, oy, or);
-        Draw.z(Layer.fogOfWar - 0.9f);
+        Draw.z(darkLayer);
         Draw.color(Color.black);
         float max = 10;
         for(int i = 0; i < max; i++){
-            float r = or * 0.75f + or * 0.15f * (i / max);
+            float r = or * 0.7f + or * 0.15f * (i / max);
             float a = Mathf.pow(1f - i / max, 1f);
             Draw.alpha(a);
             Fill.circle(ox, oy, r);

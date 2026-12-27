@@ -310,6 +310,54 @@
       }
     },
     {
+      "type": "VanillaExpansion.expand.units.MetaWeapon",
+      "x": 0,
+      "y": 17.25,
+      "chargeSound": "drOverpowerTitan",
+      "shootSound": "drExplosionMmxTitan",
+      "bullet": {
+        "type": "MultiBulletType",
+        "shootEffect": "shockwave",
+        "smokeEffect": "none",
+        "speed": 4,
+        "bullets": [
+          { "spawnUnit": "meta-orb" },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": 22.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": -22.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": 67.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": -67.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": 112.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": -112.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": 157.5 },
+          { "spawnUnit": "meta-orb-small",
+            "angleOffset": -157.5 }
+        ],
+        "damage": 0,
+        "splashDamage": 400,
+        "splashDamageRadius": 80,
+        "armorMultiplier": 4,
+        "healAmount": 5000,
+        "bulletInterval": 3,
+        "status": "electrified",
+        "statusDuration": 600,
+        "intervalBullet": {
+          "damage": 0,
+          "splashDamage": 70,
+          "splashDamageRadius": 120,
+          "status": "electrified",
+          "statusDuration": 480
+        }
+      }
+    }
+    /*
+    {
       "x": 0,
       "y": 17.25,
       "reload": 195,
@@ -1270,6 +1318,7 @@
         }
       ]
     }
+    */
 
     //0-60,75,90,150,165
     /*{

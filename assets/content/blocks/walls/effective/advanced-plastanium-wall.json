@@ -9,7 +9,7 @@
   "insulated": true,
   "absorbLasers": true,
   "schematicPriority": 10,
-  "laserRange": 5,
+  "laserRange": 1,
   "maxNodes": 2,
   "autolink": false,
   "laserColor2": "cbd97f",

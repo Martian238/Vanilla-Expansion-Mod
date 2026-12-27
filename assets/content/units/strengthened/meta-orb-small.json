@@ -15,7 +15,7 @@
   "lowAltitude": true,
   "missileAccelTime": 0,
   "deathSound": "explosionArtilleryShock",
-  "deathExplosionEffect": "massiveExplosion",
+  "deathExplosionEffect": "none",
   "loopSound": "none",
   "loopSoundVolume": 0,
   "fogRadius": 15,
@@ -26,7 +26,7 @@
   "outlineColor": "565666",
   "lightColor": "98ffa9",
   "targetable": false,
-  "immunities": [  "blown","wet","burning","tarred","shocked","freezing","melting","muddy","electrified","corroded","sapped","disarmed"  ],
+  "immunities": [ "blown","wet","burning","tarred","shocked","freezing","melting","muddy","electrified","corroded","sapped","disarmed"  ],
   "alwaysUnlocked": true,
   "physics": false,
   "weapons": [
@@ -35,7 +35,7 @@
       "shootOnDeath": true,
       "mirror": false,
       "shootCone": 361,
-      "shake": 5,
+      "shake": 3,
       "shootSound": "none",
       "bullet": {
         "maxRange": 8,
@@ -51,12 +51,12 @@
           "sparkStroke": 2,
           "sparkRad": 45,
           "sparkLen": 10,
-          "smokeSize": 10,
+          "smokeSize": 5,
           "smokeSizeBase": 2,
           "smokeRad": 45,
-          "smokes": 7,
+          "smokes": 12,
           "sparks": 6,
-          "lifetime": 30
+          "lifetime": 25
         },
         "instantDisappear": true,
         "collides": false,
@@ -89,35 +89,31 @@
       }
     }
   ],
-  "abilities": [
+  "parts": [
     {
-      "type": "EnergyFieldAbility",
-      "damage": 0,
-      "range": 0,
-      "reload": 60,
-      "healEffect": "none",
-      "hitEffect": "none",
-      "damageEffect": "none",
-      "status": "shocked",
-      "shootSound": "none",
-      "statusDuration": 0,
-      "x": 0,
-      "y": 0,
-      "targetAir": false,
-      "targetGround": false,
-      "maxTargets": 0,
-      "healPercent": 0,
-      "layer": 100,
-      "displayHeal": false,
-      "blinkScl": 0.1,
-      "blinkSize": 0.08,
-      "effectRadius": 3,
+      "type": "ShapePart",
       "color": "98ffa9",
-      "rotateSpeed": 0,
-      "sectors": 0,
-      "sectorRad": 0,
-      "hitBuildings": false
-    },
+      "circle": true,
+      "radius": 3,
+      "radiusTo": 3.2,
+      "layer": 100,
+      "progress": {
+        "type": "recoil",
+        "ops": [
+          {
+            "op": "sin",
+            "scl": 0.3,
+            "mag": 0.5
+          },
+          {
+            "op": "add",
+            "amount": 0.5
+          }
+        ]
+      }
+    }
+  ],
+  "abilities": [
     {
       "type": "MoveEffectAbility",
       "effect": "missileTrail",

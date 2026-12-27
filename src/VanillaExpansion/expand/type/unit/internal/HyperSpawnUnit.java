@@ -38,9 +38,9 @@ public class HyperSpawnUnit extends UnitEntity {
         if(!(type instanceof HyperSpawnUnitType h)) return;
         if(timer == 0){
             Sounds.waveSpawn.play(1f);
-            if(rotation < 45 && rotation >= -45) rotation = 0;
+            if((rotation < 45 && rotation >= -45) || rotation >= 315) rotation = 0;
             else if(rotation < 135 && rotation >= 45) rotation = 90;
-            else if(rotation < -135 || rotation >= 135) rotation = 180;
+            else if(rotation < -135 || (rotation >= 135 && rotation < 225)) rotation = 180;
             else rotation = -90;
             boolean horizontal = rotation == 90 || rotation == -90;
             length = (horizontal ? state.map.width : state.map.height) * tilesize * 0.75f;
