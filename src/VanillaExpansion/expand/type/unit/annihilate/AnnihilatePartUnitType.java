@@ -37,6 +37,7 @@ public class AnnihilatePartUnitType extends UnitType {
     public TextureRegion partRegion = new TextureRegion();
     public TextureRegion armRegion1 = new TextureRegion();
     public TextureRegion armRegion2 = new TextureRegion();
+    public boolean useDamageInterrupt = false;
     @Override
     public void load(){
         super.load();

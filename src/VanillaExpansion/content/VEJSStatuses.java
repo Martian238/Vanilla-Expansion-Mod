@@ -33,7 +33,7 @@ public class VEJSStatuses {
             drag, exhausted, fungitronFast, killed, plasmaOrange, sentryAlert, sentrySeen,
             thunderCharging, warpChargingGeneral, zentackWeakness,
             charging, suppressed, omegaWeak,
-            caught, fakeBoss, chargeInterruptActive;
+            caught, fakeBoss, chargeInterruptActive, chargeActive;
     public static void load(){
         blown = new VEStatusEffect("blown"){
             @Override
@@ -169,14 +169,8 @@ public class VEJSStatuses {
             {
                 color = StatusEffects.boss.color;
                 reactive = true;
-            }
-            @Override
-            public void applied(Unit unit, float time, boolean extend){
-                Time.run(0f, () -> {
-                    if(unit.isAdded() && !unit.dead()){
-                        unit.apply(chargeInterruptActive, 60f);
-                    }
-                });
+                generateIcons = false;
+                hideDatabase = true;
             }
         };
         watermelon = new VEStatusEffect("watermelon"){
@@ -455,6 +449,14 @@ public class VEJSStatuses {
             generateIcons = false;
             show = false;
         }};
+        chargeActive = new VEStatusEffect("charge-active"){
+            {
+                color = StatusEffects.boss.color;
+                hideDatabase = true;
+                generateIcons = false;
+                show = true;
+            }
+        };
     }
 
     public static void setInstantReactions(){
@@ -471,9 +473,16 @@ public class VEJSStatuses {
                 new VEStatusEffect.InstantReaction(shocked, 15f, null, 0f, null)
         );
         plasma.customInstant = plasmaOrange.customInstant = true;
-        plasma.instantReactions = plasmaOrange.instantReactions = Seq.with(
+        plasma.instantReactions = Seq.with(
                 new VEStatusEffect.InstantReaction(shocked, 0f, plasma, 60f, null)
-        );;
+        );
+        plasmaOrange.instantReactions = Seq.with(
+                new VEStatusEffect.InstantReaction(shocked, 0f, plasmaOrange, 60f, null)
+        );
+        chargeActive.customInstant = true;
+        chargeActive.instantReactions = Seq.with(
+                new VEStatusEffect.InstantReaction(chargeInterrupt, 0f, chargeInterruptActive, 60f, null)
+        );
     }
 
     public static class VEStatusEffect extends StatusEffect{
@@ -599,6 +608,7 @@ public class VEJSStatuses {
             if(customInstant){
                 InstantReaction ir = instantReactions.find(i -> i.to == to);
                 if(ir != null){
+                    //Log.info(localizedName + " with "+to.localizedName+" transfer to "+ir.transfer.localizedName);
                     reaction(unit, this, false, false, ir.damage, ir.effect, ir.transfer, ir.transferTime, null);
                     return true;
                 }

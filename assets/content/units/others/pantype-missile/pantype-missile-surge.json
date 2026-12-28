@@ -179,7 +179,7 @@
         "splashDamage": 600,
         "splashDamageRadius": 64,
         "buildingDamageMultiplier": 0.25,
-        "damage": 600,
+        "damage": 0,
         "fragLifeMin": 0.1,
         "fragBullets": 7,
         "hitEffect": "none",

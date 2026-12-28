@@ -35,6 +35,7 @@
   "trailLength": 0,
   "targetAir": false,
   "targetGround": false,
+  "envDisabled": 0,
   "weapons": [
     {
       "soundPitchMax": 1,

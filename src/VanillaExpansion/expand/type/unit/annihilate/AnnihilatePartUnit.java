@@ -1,6 +1,7 @@
 package VanillaExpansion.expand.type.unit.annihilate;
 import VanillaExpansion.EntityRegister;
 import VanillaExpansion.content.CustomFx;
+import VanillaExpansion.content.VEJSStatuses;
 import VanillaExpansion.expand.methods.Drawve;
 import arc.audio.Sound;
 import arc.graphics.Blending;
@@ -9,14 +10,18 @@ import arc.graphics.g2d.Draw;
 import arc.graphics.g2d.Fill;
 import arc.graphics.g2d.Lines;
 import arc.graphics.g2d.TextureRegion;
+import arc.math.Angles;
 import arc.math.Mathf;
 import arc.util.Log;
 import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
+import arc.util.pooling.Pools;
 import mindustry.Vars;
 import mindustry.content.Fx;
 import mindustry.entities.Effect;
+import mindustry.entities.abilities.Ability;
+import mindustry.entities.units.StatusEntry;
 import mindustry.game.Team;
 import mindustry.gen.Groups;
 import mindustry.gen.Sounds;
@@ -24,9 +29,11 @@ import mindustry.gen.Unit;
 import mindustry.gen.UnitEntity;
 import mindustry.graphics.Layer;
 import mindustry.graphics.Pal;
+import mindustry.type.StatusEffect;
+import mindustry.world.Tile;
 import mindustry.world.blocks.environment.Floor;
 
-import static mindustry.Vars.world;
+import static mindustry.Vars.*;
 import static mindustry.type.UnitType.shadowTX;
 import static mindustry.type.UnitType.shadowTY;
 public class AnnihilatePartUnit extends UnitEntity {
@@ -99,13 +106,109 @@ public class AnnihilatePartUnit extends UnitEntity {
     @Override
     public void update(){
         if(!afterReadUpdated) updateAfterRead();
-        super.update();
+        vanillaUpdate();
         chargeUpdate();
         if(isArm){
             armUpdate();
         }
         if(!vulnerable && !statuses.isEmpty()){
-            statuses.clear();
+            for(StatusEntry s: statuses){
+                if(s.effect == VEJSStatuses.chargeActive) continue;
+                if(s.effect == VEJSStatuses.chargeInterrupt) continue;
+                if(s.effect == VEJSStatuses.chargeInterruptActive) continue;
+                unapply(s.effect);
+            }
+        }
+    }
+    public void vanillaUpdate(){
+        vel: {
+            if (!net.client() || isLocal()) {
+                float px = x;
+                float py = y;
+                move(vel.x * Time.delta, vel.y * Time.delta);
+                if (Mathf.equal(px, x)) vel.x = 0;
+                if (Mathf.equal(py, y)) vel.y = 0;
+                vel.scl(Math.max(1.0F - drag * Time.delta, 0));
+            }
+        }
+        builder: {
+            updateBuildLogic();
+        }
+        health: {
+            hitTime -= Time.delta / hitDuration;
+        }
+        shield: {
+            shieldAlpha -= Time.delta / 15.0F;
+            if (shieldAlpha < 0) shieldAlpha = 0.0F;
+        }
+        status: {
+            applied.clear();
+            speedMultiplier = damageMultiplier = healthMultiplier = reloadMultiplier = buildSpeedMultiplier = dragMultiplier = 1.0F;
+            disarmed = false;
+            if (statuses.isEmpty()) break status;
+            int index = 0;
+            while (index < statuses.size) {
+                StatusEntry entry = statuses.get(index++);
+                entry.time = Math.max(entry.time - Time.delta, 0);
+                if (entry.effect == null || (entry.time <= 0 && !entry.effect.permanent)) {
+                    if (entry.effect != null) {
+                        entry.effect.onRemoved(this);
+                    }
+                    Pools.free(entry);
+                    index--;
+                    statuses.remove(index);
+                } else {
+                    applied.set(entry.effect.id);
+                    if (entry.effect.dynamic) {
+                        healthMultiplier *= entry.healthMultiplier;
+                    } else {
+                        healthMultiplier *= entry.effect.healthMultiplier;
+                    }
+                    entry.effect.update(this, entry);
+                }
+            }
+        }
+        sync: {
+            if ((Vars.net.client() && !isLocal()) || isRemote()) {
+                interpolate();
+            }
+        }
+        unit: {
+            type.update(this);
+            if (Float.isNaN(health)) {
+                health = 0.0F;
+            }
+            Tile tile = tileOn();
+            if (wasHealed && healTime <= -1.0F) {
+                healTime = 1.0F;
+            }
+            healTime -= Time.delta / 20.0F;
+            wasHealed = false;
+
+            if (!headless) {
+                control.sound.loop(type.loopSound, this, type.loopSoundVolume);
+            }
+            for (Ability a : abilities) {
+                a.update(this);
+            }
+            if (trail != null) {
+                trail.length = type.trailLength;
+                float scale = type.useEngineElevation ? elevation : 1.0F;
+                float offset = type.engineOffset / 2.0F + type.engineOffset / 2.0F * scale;
+                float cx = x + Angles.trnsx(rotation + 180, offset);
+                float cy = y + Angles.trnsy(rotation + 180, offset);
+                trail.update(cx, cy);
+            }
+            drag = type.drag;
+            if (tile != null && tile.build != null) {
+                tile.build.unitOnAny(this);
+            }
+            if (!net.client() && !dead && shouldUpdateController()) {
+                controller.updateUnit();
+            }
+            if (!controller.isValidController()) {
+                resetController();
+            }
         }
     }
     public float delta(){return Time.delta;}
@@ -129,12 +232,21 @@ public class AnnihilatePartUnit extends UnitEntity {
             chargeTimeMax = 0;
             chargeDelayMax = 0;
             interrupts = 0;
+            if(hasEffect(VEJSStatuses.chargeActive)){
+                unapply(VEJSStatuses.chargeActive);
+            }
         }
         if(interruptCooldownTimer > 0) interruptCooldownTimer--;
         if(chargeTime > 0 && chargeDelay <= 0){
             chargeTime -= delta();
             chargeRot += delta();
             if(chargeRot >= 360f) chargeRot -= 360f;
+            if(!hasEffect(VEJSStatuses.chargeActive)) {
+                apply(VEJSStatuses.chargeActive, chargeTime);
+            }else{
+                setDuration(VEJSStatuses.chargeActive, chargeTime);
+            }
+            dealInterruptStatus();
         }
         if(chargeDelay > 0 || chargeTime <= 0) chargeBright = 1f;
         if(chargeBright > 0 && chargeDelay <= 0) chargeBright -= Math.max(1f / 40f, chargeBright / 20f) * delta();
@@ -155,7 +267,19 @@ public class AnnihilatePartUnit extends UnitEntity {
             Effect.shake(ap.interruptShake, ap.interruptShake * 2f, x, y);
         }
     }
+    public void dealInterruptStatus(){
+        //Log.info(hasEffect(VEJSStatuses.chargeActive) + ", " + hasEffect(VEJSStatuses.chargeInterruptActive) + ", " + getDuration(VEJSStatuses.chargeActive));
+        if(interruptCooldownTimer <= 0 && hasEffect(VEJSStatuses.chargeInterruptActive)){
+            unapply(VEJSStatuses.chargeInterruptActive);
+            interrupts++;
+            interruptCooldownTimer = interruptCooldown;
+            interruptEffect();
+        }
+    }
     public void dealInterrupt(float damage){
+        if(type instanceof AnnihilatePartUnitType ap && !ap.useDamageInterrupt){
+            return;
+        }
         if(damage >= interruptThreshold && charges > 0 && chargeDelay <= 0 && interruptCooldownTimer <= 0){
             interrupts++;
             interruptCooldownTimer = interruptCooldown;
