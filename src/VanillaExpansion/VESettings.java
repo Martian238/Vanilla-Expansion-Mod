@@ -25,6 +25,7 @@ public class VESettings {
     public static final String superMessage = "ve-super-message";// 炫彩信息板
     public static final String dialogScale = "ve-dialog-scale";// 对话字符尺寸
     public static final String dialogAutoplay = "ve-dialog-autoplay";// 对话自动播放
+    public static final String largeTeamProjector = "ve-large-team-projector";// 显示大投影
     public static final Seq<Category> categories = new Seq<>();
     public static boolean changed = false;
     public static boolean fcf = false;
@@ -48,7 +49,8 @@ public class VESettings {
                 .slider(unitAmmoBarAlpha, 0.7f, 0f, 1f, 0.1f)
                 .bool(superMessage, true)
                 .slider(dialogScale, 1f, 0.5f, 2f, 0.1f)
-                .bool(dialogAutoplay, false);
+                .bool(dialogAutoplay, false)
+                .bool(largeTeamProjector, true);
         category("system")
                 .bool(clientMessage, true);
 

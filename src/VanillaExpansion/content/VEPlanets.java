@@ -88,7 +88,7 @@ public class VEPlanets {
             minZoom = 0.1f;
             maxZoom = 10f;
 
-            accessible = true;
+            accessible = false;
             allowSelfSectorLaunch = false;
             defaultAttributes.set(Attribute.spores, -1f);
             defaultAttributes.set(Attribute.light, -0.2f);
@@ -103,7 +103,7 @@ public class VEPlanets {
             };
             defaultCore = Blocks.coreShard;
             sectorSeed = 0;
-            alwaysUnlocked = true;
+            alwaysUnlocked = false;
             startSector = 0;
             clearSectorOnLose = true;
             allowSectorInvasion = false;
@@ -155,7 +155,7 @@ public class VEPlanets {
             atmosphereRadOut = 0.3f;
             hasAtmosphere = true;
             startSector = 170;
-            alwaysUnlocked = true;
+            alwaysUnlocked = false;
             defaultEnv = mindustry.world.meta.Env.terrestrial;
             ruleSetter = r -> {
                 r.waveTeam = mindustry.game.Team.crux;

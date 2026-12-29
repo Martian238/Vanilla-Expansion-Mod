@@ -326,6 +326,10 @@
         "speed": 4,
         "bullets": [
           { "spawnUnit": "meta-orb" },
+          { "spawnUnit": "meta-orb",
+            "angleOffset": 15 },
+          { "spawnUnit": "meta-orb",
+            "angleOffset": -15 },
           { "spawnUnit": "meta-orb-small",
             "angleOffset": 22.5 },
           { "spawnUnit": "meta-orb-small",

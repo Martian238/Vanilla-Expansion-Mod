@@ -27,11 +27,12 @@ public class LargeTeamProjector extends GenericCrafter {
         consumesTap = true;
         clearOnDoubleTap = true;
         saveConfig = true;
-        config(Object.class, (LargeTeamProjectorBuild tile, Object f) -> {
-            if(tile.configuring == 1) {
-                tile.currentHeightFraction = (float) f;
-            }else{
-                tile.currentRadiusConfig = (int) f;
+        config(Float[].class, (LargeTeamProjectorBuild tile, Float[] f) -> {
+            if(f.length >= 1) {
+                tile.currentHeightFraction = f[0];
+            }
+            if(f.length >= 2) {
+                tile.currentRadiusConfig = Mathf.round(f[1]);
             }
         });
         configClear((LargeTeamProjectorBuild tile) -> {
@@ -80,7 +81,6 @@ public class LargeTeamProjector extends GenericCrafter {
         private float timer;
         private float currentHeightFraction = defaultHeightFraction;
         private int currentRadiusConfig = (int) (10 * defaultRadiusFraction);
-        private int configuring = 1;
         @Override
         public void update(){
             super.update();
@@ -93,7 +93,7 @@ public class LargeTeamProjector extends GenericCrafter {
         @Override
         public void draw(){
             super.draw();
-            if(headless) return;
+            if(headless || !Core.settings.getBool("ve-large-team-projector", true)) return;
             float f = currentHeightFraction;
             float rf = currentRadiusConfig * 0.1f;
             float cs = Core.camera.height;
@@ -164,13 +164,13 @@ public class LargeTeamProjector extends GenericCrafter {
             Slider slider2 = new Slider(1, 20, 1, false);
             slider.changed(() -> {
                 currentHeightFraction = slider.getValue();
-                configuring = 1;
-                configure(currentHeightFraction);
+                Float[] cfg = {currentHeightFraction, currentRadiusConfig * 1f};
+                configure(cfg);
             });
             slider2.changed(() -> {
                 currentRadiusConfig = (int) slider2.getValue();
-                configuring = 2;
-                configure(currentRadiusConfig);
+                Float[] cfg = {currentHeightFraction, currentRadiusConfig * 1f};
+                configure(cfg);
             });
             table.image().color(projectionColor).height(40f).width(8f);
             table.add(slider).height(40f).width(160f);
@@ -181,8 +181,8 @@ public class LargeTeamProjector extends GenericCrafter {
             table.image().color(projectionColor).height(40f).width(8f);
         }
         @Override
-        public Object config(){
-            return currentHeightFraction;
+        public Float[] config(){
+            return new Float[]{currentHeightFraction, currentRadiusConfig * 1f};
         }
         @Override
         public byte version(){
