@@ -30,6 +30,13 @@
   "omniMovement": false,
   "buildSpeed": 0.1,
   "rotateToBuilding": false,
+  "abilities": [
+    /*
+    {
+      "type": "VanillaExpansion.expand.abilities.LinkLineTestAbility"
+    }
+    */
+  ],
   "weapons": [
     {
       "name": "test-weapon",

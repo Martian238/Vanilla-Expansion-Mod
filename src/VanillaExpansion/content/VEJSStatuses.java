@@ -491,12 +491,15 @@ public class VEJSStatuses {
             generateIcons = false;
         }
 
+        /*
         public String emoji(){
             return String.valueOf((char) VEFontIcons.emojiMap.get(this.name));
         }
         public int emojiChar(){
             return VEFontIcons.emojiMap.get(this.name);
         }
+
+         */
 
         @Override
         public void setStats() {

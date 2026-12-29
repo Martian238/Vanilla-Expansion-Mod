@@ -22,7 +22,7 @@ import static mindustry.Vars.*;
 public class MortarBulletType extends BasicBulletType {
     public MortarBulletType() {
         shrinkX = shrinkY = 0;
-        hittable = reflectable = false;
+        hittable = reflectable = absorbable = false;
         trailLength = 10;
         lightRadius = 10f * tilesize;
         lightOpacity = 1f;
