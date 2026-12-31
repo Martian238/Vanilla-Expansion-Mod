@@ -6,11 +6,9 @@ import arc.graphics.g2d.*;
 import arc.graphics.gl.*;
 import arc.math.geom.*;
 import arc.struct.*;
-import arc.util.Time;
 import VanillaExpansion.*;
 import mindustry.Vars;
 import mindustry.graphics.Shaders;
-
 import static mindustry.Vars.*;
 public class VEShaders {
     public static HarshShadowShader harshShadow;
@@ -18,6 +16,7 @@ public class VEShaders {
     public static ChainShader chainShader;
     public static PinkShader pinkShader;
     public static BlackHoleShader blackholeShader;
+    public static SwordTrailShader swordTrail;
     public static Shaders.SurfaceShader dysharmony, lava, acid;
     static String defaultVert = """
                     attribute vec4 a_position;
@@ -44,6 +43,7 @@ public class VEShaders {
         chainShader = new ChainShader();
         pinkShader = new PinkShader();
         blackholeShader = new BlackHoleShader();
+        swordTrail = new SwordTrailShader();
         dysharmony = new Shaders.SurfaceShader("dysharmony");
         lava = new Shaders.SurfaceShader("lava");
         acid = new Shaders.SurfaceShader("acid");
@@ -112,6 +112,11 @@ public class VEShaders {
         @Override
         public void apply(){
             setUniformf("u_main_color", VEPal.empathyAdd);
+        }
+    }
+    public static class SwordTrailShader extends Shader{
+        SwordTrailShader(){
+            super(file("swordtrail.vert").readString(), file("swordtrail.frag").readString());
         }
     }
     public static class BlackHoleShader extends Shader{

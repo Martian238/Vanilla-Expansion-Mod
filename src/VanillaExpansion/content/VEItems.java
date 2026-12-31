@@ -1,9 +1,6 @@
 package VanillaExpansion.content;
 import arc.graphics.*;
 import arc.struct.*;
-import mindustry.content.Fx;
-import mindustry.content.StatusEffects;
-import mindustry.entities.bullet.BasicBulletType;
 import mindustry.type.*;
 public class VEItems {
     public static Item iron, uranium, manganese, gold;
@@ -11,6 +8,7 @@ public class VEItems {
     public static RBMKRodItem plutonium238BerylliumSource,heu235UraniumFuel,dgammaFuel;
     //物品栏物品
     public static CustomItem test1,test2,test3,test4,test5,test6,test7;
+    public static GreatswordItem testGreatsword, emberGreatsword;
     public static void load(){
         /*
         //短程测试
@@ -68,6 +66,18 @@ public class VEItems {
         //纯装饰
         test7 = new CustomItem("test7", Color.valueOf("676767"));
          */
+        //大剑测试
+        testGreatsword = new GreatswordItem("test-greatsword", Color.valueOf("91c9d9")){{
+            swordDamage = 5500f;
+            swordArc = 135f;
+            swordSwingTime = 16f;
+            swordCooldown = 28f;
+            swordKnockback = 4f;
+            hidden = true;
+            swordTrailColor = Color.valueOf("b7e7ff");
+        }};
+        //调试扩展按键：R
+        emberGreatsword = new TestSkillGreatswordItem("test-greatsword2", Color.valueOf("ff9a55")){{hidden = true;}};
         /*
         iron = new Item("iron", Color.valueOf("a8a8a8")){{
             hardness = 2;
