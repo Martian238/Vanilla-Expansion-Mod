@@ -1,6 +1,6 @@
 {
   "planet": "sitrullus",
-  "sector": 32,
+  "sector": 35,//32
   "difficulty": 3,
   "research": {
     "parent": "melon-onset",

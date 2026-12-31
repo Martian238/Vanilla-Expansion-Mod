@@ -185,6 +185,7 @@ public class VanillaExpansionMod extends Mod {
         VEEnvironBlocks.load();
         VEJSUnitTypes.load();
         VEJSPlanets.load();
+        VEJSSectors.load();
         VEPlanets.load();
         //VETechTree.load();
         VEFonts.loadFonts();

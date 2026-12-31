@@ -1,6 +1,6 @@
 {
   "planet": "sitrullus",
-  "sector": 71,
+  "sector": 88,//71
   "difficulty": 8,
   "research": {
     "parent": "boss-fungitron"
