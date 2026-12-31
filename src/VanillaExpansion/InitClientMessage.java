@@ -39,7 +39,7 @@ public class InitClientMessage {
                 float tw = Math.min(w * 1.1f, Core.graphics.getWidth() / Scl.scl() * 0.9f);
                 Table table = new Table();
                 BaseDialog dialog = new BaseDialog(Core.bundle.get("setting.ve"));
-                table.image(preview).size(w, w * 746f / 1102f).row();
+                table.image(preview).size(w, w * 698f / 1385f).row();
                 table.add(Core.bundle.get("clientmessage")).wrap().wrapLabel(true).width(tw).row();
                 table.row();
                 table.check(Core.bundle.get("clientmessage.nomore"), r -> Core.settings.put("ve-client-message", !r)).row();
