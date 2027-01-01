@@ -2,6 +2,8 @@ package VanillaExpansion;
 
 import VanillaExpansion.content.*;
 import VanillaExpansion.effects.OneBitRenderer;
+import VanillaExpansion.expand.abilities.Hotbar.GreatswordModule;
+import VanillaExpansion.expand.abilities.HotbarAbility;
 import VanillaExpansion.expand.abilities.WarpAbility;
 import VanillaExpansion.expand.graphics.LensShockwaveFX;
 import VanillaExpansion.expand.graphics.VECacheLayer;
@@ -46,6 +48,9 @@ public class VanillaExpansionMod extends Mod {
     public void init() {
         mindustry.net.Net.registerPacket(WarpAbility.WarpRequestPacket::new);
         mindustry.net.Net.registerPacket(WarpAbility.WarpEffectPacket::new);
+        mindustry.net.Net.registerPacket(HotbarAbility.HotbarSelectPacket::new);
+        mindustry.net.Net.registerPacket(HotbarAbility.HotbarSkillRequestPacket::new);
+        mindustry.net.Net.registerPacket(HotbarAbility.HotbarSkillVisualPacket::new);
         ParcelNetwork.register();
         LensShockwaveFX.init();
         Events.on(EventType.ClientLoadEvent.class, e -> {
@@ -191,6 +196,9 @@ public class VanillaExpansionMod extends Mod {
         VEFonts.loadFonts();
         //VEModifiedUnitTypes.load();
         VESettings.load();
+
+        //大剑贴图给SwordTrailRenderer类(为什么要这样做)
+        GreatswordModule.loadSwordTexture(modRoot);
 
         Fi root = Vars.mods.getMod(VanillaExpansionMod.class).root;
         Log.info("Mod assets: " + Arrays.toString(root.list()));
