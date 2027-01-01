@@ -2,9 +2,12 @@ package VanillaExpansion.expand.world.block.sandbox;
 
 import arc.Core;
 import arc.Events;
+import arc.Input;
 import arc.graphics.Color;
 import arc.graphics.g2d.*;
 import arc.math.geom.Vec2;
+import arc.scene.ui.TextArea;
+import arc.scene.ui.TextButton;
 import arc.scene.ui.layout.Scl;
 import arc.scene.ui.layout.Table;
 import arc.util.Align;
@@ -25,10 +28,14 @@ import mindustry.graphics.Layer;
 import mindustry.io.TypeIO;
 import mindustry.type.UnitType;
 import mindustry.ui.Fonts;
+import mindustry.ui.Styles;
+import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
 import mindustry.world.blocks.ItemSelection;
 import mindustry.world.blocks.payloads.Payload;
 import mindustry.world.blocks.payloads.PayloadBlock;
+
+import java.util.Objects;
 
 import static mindustry.Vars.*;
 
@@ -120,50 +127,65 @@ public class SpawnEgg extends PayloadBlock {
 
                             (content.units().select(SpawnEgg.this::canProduce).as()),
                     () -> (UnlockableContent)config(), this::configure, selectionRows, selectionColumns);
-            /*if(unit!=null){
-                table.row();
-
-                Table commands = new Table();
-                commands.top().left();
-
-                Runnable rebuildCommands = () -> {
-                    commands.clear();
-                    commands.background(null);
-                    if(unit != null && canSetCommand()){
-                        commands.background(Styles.black6);
-                        var group = new ButtonGroup<ImageButton>();
-                        group.setMinCheckCount(0);
-                        int i = 0, columns = selectionColumns;
-                        var list = unit.commands;
-
-                        commands.image(Tex.whiteui, Pal.gray).height(4f).growX().colspan(columns).row();
-
-                        for(var item : list){
-                            ImageButton button = commands.button(item.getIcon(), Styles.clearNoneTogglei, 40f, () -> {
-                                configure(item);
-                            }).tooltip(item.localized()).group(group).get();
-
-                            button.update(() -> button.setChecked(command == item || (command == null && unit.defaultCommand == item)));
-
-                            if(++i % columns == 0){
-                                commands.row();
-                            }
+            TextButton nameButton = new TextButton(Core.bundle.format("spawnegg.editname"), Styles.flatTogglet);
+            nameButton.changed(() -> {
+                        if (mobile) {
+                            var contents = unit == null ? "" : unit.name;
+                            Core.input.getTextInput(new Input.TextInput() {{
+                                text = contents;
+                                multiline = true;
+                                maxLength = 9999999;
+                                accepted = str -> {
+                                    if (!str.contentEquals(contents)){
+                                        UnitType ut = content.units().find(utf -> Objects.equals(utf.name, str));
+                                        if(ut != null){
+                                            configure(ut);
+                                        }
+                                    }
+                                };
+                            }});
+                        } else {
+                            BaseDialog dialog = new BaseDialog("@spawnegg.editnamedialog");
+                            dialog.setFillParent(false);
+                            TextArea a = dialog.cont.add(new TextArea(unit == null ? "" : unit.name)).size(380f, 160f).get();
+                            a.setFilter((textField, c) -> {
+                                if (c == '\n') {
+                                    int count = 0;
+                                    for (int i = 0; i < textField.getText().length(); i++) {
+                                        if (textField.getText().charAt(i) == '\n') {
+                                            count++;
+                                        }
+                                    }
+                                    return true;
+                                }
+                                return true;
+                            });
+                            a.setMaxLength(9999999);
+                            dialog.cont.row();
+                            dialog.cont.label(() -> a.getText().length() + " / " + 9999999).color(Color.lightGray);
+                            dialog.buttons.button("@ok", () -> {
+                                if (!a.getText().contentEquals(unit == null ? "" : unit.name)){
+                                    UnitType ut = content.units().find(utf -> Objects.equals(utf.name, a.getText()));
+                                    if(ut != null){
+                                        configure(ut);
+                                    }
+                                }
+                                dialog.hide();
+                            }).size(130f, 60f);
+                            dialog.update(() -> {
+                                if (tile.build != this) {
+                                    dialog.hide();
+                                }
+                            });
+                            dialog.closeOnBack();
+                            dialog.show();
                         }
-
-                        if(list.size < columns){
-                            for(int j = 0; j < (columns - list.size); j++){
-                                commands.add().size(40f);
-                            }
-                        }
+                        deselect();
+                        nameButton.setChecked(false);
                     }
-                };
-
-                rebuildCommands.run();
-
-                table.row();
-
-                table.add(commands).fillX().left();
-            }*/
+            );
+            table.row();
+            table.add(nameButton).height(40f).growX().row();
         }
 
         @Override

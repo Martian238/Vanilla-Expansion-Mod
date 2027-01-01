@@ -1,8 +1,12 @@
 # Vanilla Expansion
 Please delete Release v2132 of this mod if you have one in your mod folder. That version has anti-cheat code that will delete save files without any permission, extremely dangerous.
+\
+There won't be any anti-cheat systems in later versions. The Hyper boss appearing in Cyclant's campaign doesn't have the anti-multi-mod-battle system. Feel free to play. You can contact us on our Discord server if there are some issues when playing the campaign along with other mods.
 ![preview.png](assets/preview.png)
 ## INFO
-A Json mod with a few Java contents, extends Serpulo's story and campaign with 4 new planets and their own contents.\
+A Java mod that extends Serpulo's story and campaign with 4 new planets and their own contents.\
+\
+Due to this mod used to be a pure-Json mod, its repository is a bit messy.\
 \
 In this mod, Crux left Serpulo after completing the mega base, leaving only a set of automatic managing and defending system. Players will continute to play a role as Sharded, the one just revived at Ground Zero, to vanquish Serpulo and chase Crux until eventually defeating it.
 ## DISCORD LINK
@@ -47,9 +51,10 @@ Go there and fill resources with item sources in order to launch to a tutorial o
 ## OTHER QUESTIONS
 ### Does this mod conflict with others?
 If "conflicting" means crashing the game, it sometimes does due to out of memory or something.\
-If it means modification of vanilla contents, it usually does. Lots of Serpulo units are modified but they actually don't have a large difference with their vanilla version. But it will overwrite other mods' modification.
+If it means modification of vanilla contents, it usually does. Lots of Serpulo units are modified but they actually don't have a large difference with their vanilla version. But it will overwrite other mods' modification.\
+If the game crashes when another large Java mod is enabled along with this one, you can contact us and we'll try to fix that. But there's a constant issue that the game will always crash when there are too many new planets in the campaign universe. That issue seems impossible to be fixed so far.
 ### Are some of the contents originally from other games?
 Yes. Almost all sound effects are from other games which I used to play in my childhood. And a few other things have their phototypes.\
 For example, Zentack's phototype is a boss from LittleBigPlanet 2. I always wanted to copy this boss with Scratch or something else, just because I thought it was cool. And now, with such techniques, I could finally achieve my old goal and lots of simliar ideas by modding in Mindustry.\
-Anyway, I will certainly NOT going to say "they are my original ideas". That's too evil.
+Anyway, I'm certainly NOT going to say "they are my original ideas". That's too evil.
 

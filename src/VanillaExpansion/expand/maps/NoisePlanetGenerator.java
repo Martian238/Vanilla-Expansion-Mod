@@ -290,7 +290,7 @@ public class NoisePlanetGenerator extends PlanetGenerator {
             ignoreDisabled = true;
         }else{
             if(defaultSet != null){
-                if(defaultSet.unlockPreset != null && !defaultSet.unlockPreset.unlocked() && !debug){
+                if(defaultSet.unlockPreset != null && !defaultSet.unlockPreset.unlockedNow() && !debug){
                     return;
                 }
                 lightScl = defaultSet.scl;

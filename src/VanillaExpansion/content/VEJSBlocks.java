@@ -525,6 +525,7 @@ public class VEJSBlocks {
         //new GenericCrafter("element-melonic");
         //new GenericCrafter("element-effective");
         // group 36 逻辑
+        new ConstantDisplayMessageBlock("constant-message");
         new SuperArrowMessageBlock("must-message");
         new AutoBossBarBlock("auto-boss-bar-block");
         new CutsceneSwitchBlock("cutscene-switch");

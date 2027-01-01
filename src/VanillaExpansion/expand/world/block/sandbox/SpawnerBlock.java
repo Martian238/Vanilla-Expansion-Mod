@@ -92,6 +92,14 @@ public class SpawnerBlock extends SpawnEgg{
             if(Strings.parseFloat(radius, 0f) >= 0) tile.radius = Strings.parseFloat(radius, 0f) * tilesize;
         });
     }
+    public class SpawnerBlockConfig {
+        public UnitType unit;
+        public float intervalMin;
+        public float intervalMax;
+        public int amount;
+        public float radius;
+    }
+
     public int maxTextLength = 40;
     public int maxNewlines = 1;
 
