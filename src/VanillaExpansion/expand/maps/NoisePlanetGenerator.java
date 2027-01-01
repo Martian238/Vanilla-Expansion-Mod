@@ -15,10 +15,7 @@ import mindustry.type.Sector;
 import mindustry.type.SectorPreset;
 
 public class NoisePlanetGenerator extends PlanetGenerator {
-    public NoisePlanetGenerator() {
-    }
-
-    public double scl = 5;
+    public NoisePlanetGenerator() {}
 
     @Override
     protected float noise(float x, float y, double octaves, double falloff, double scl, double mag){
@@ -36,10 +33,10 @@ public class NoisePlanetGenerator extends PlanetGenerator {
         public float persistence;
         public float scale;
         public float mag;
-        public int coct;
-        public float cper;
-        public float cscl;
-        public float cthresh;
+        public int coct = 1;
+        public float cper = 0.5f;
+        public float cscl = 1f;
+        public float cthresh = 0.5f;
         public boolean baseLightDisabled = false;
         public NoiseGen(){}
         public NoiseGen(int seed, int divisions, float radius, int octaves, float persistence, float scale,
@@ -168,6 +165,7 @@ public class NoisePlanetGenerator extends PlanetGenerator {
     public static double metalDstScl = 0.25;
     public float radius = 1;
     public Seq<CustomTile> customTiles = new Seq<>();
+    public float baseLightMul = 1.2f;
 
     public float noiseHeight(Vec3 position, NoiseGen gen){
         return Simplex.noise3d(7 + gen.seed, gen.octaves, gen.persistence, gen.scale, 5f + position.x, 5f + position.y, 5f + position.z) * gen.mag / radius + (gen.radius - radius) / radius;
@@ -302,7 +300,7 @@ public class NoisePlanetGenerator extends PlanetGenerator {
         if(!ignoreDisabled && noiseLightDisabled(position, noiseMeshes)){
             return;
         }
-        lightScl *= 1.2f;
+        lightScl *= baseLightMul;
         if(lightScl < 1f) lightScl = Interp.pow5Out.apply(lightScl);
         if(lightScl > 0){
             if(shine) dst /= 2;
