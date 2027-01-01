@@ -37,7 +37,7 @@ public class VEPlanets {
                 }},
                 new NeutronJetSpinBeam(this, 27f, 0.3f, 0.15f)
             );
-            visible = true;
+            visible = false;
             accessible = false;
             hasAtmosphere = true;
             bloom = true;
@@ -84,7 +84,7 @@ public class VEPlanets {
             drawOrbit = true;
             tidalLock = false;
             bloom = true;
-            visible = true;
+            visible = false;
             minZoom = 0.1f;
             maxZoom = 10f;
 
@@ -138,7 +138,7 @@ public class VEPlanets {
         }};
         proxima = new Planet("proxima", neutronStar, 1f, 3) {{
             generator = new ProximaPlanetGenerator();
-            visible = true;
+            visible = false;
             accessible = false;
             meshLoader = () -> new HexMesh(this, 6);
             cloudMeshLoader = () -> new MultiMesh(

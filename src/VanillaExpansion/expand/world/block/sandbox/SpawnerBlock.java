@@ -14,6 +14,7 @@ import arc.scene.ui.layout.Table;
 import arc.util.Align;
 import arc.util.Nullable;
 import arc.util.Strings;
+import arc.util.Time;
 import arc.util.io.Reads;
 import arc.util.io.Writes;
 import arc.util.pooling.Pools;
@@ -43,6 +44,8 @@ import mindustry.world.blocks.environment.Floor;
 import mindustry.world.blocks.payloads.Payload;
 import mindustry.world.blocks.payloads.PayloadBlock;
 
+import java.util.Objects;
+
 import static mindustry.Vars.*;
 
 public class SpawnerBlock extends SpawnEgg{
@@ -60,36 +63,39 @@ public class SpawnerBlock extends SpawnEgg{
         solidifes = true;
         underBullets = false;
 
-        config(UnitType.class, (SpawnerBuild build, UnitType unit) -> {
-            if (canProduce(unit) && build.unit != unit) {
-                build.unit = unit;
-                build.timer = 0f;
-            }
-            if(build.command != null && (build.unit == null || !build.unit.commands.contains(build.command))){
-                build.command = null;
-            }
-        });
         configClear((SpawnerBuild build) -> {
             build.unit = null;
             build.command = null;
             build.timer = 0f;
         });
-
-        config(Float.class, (SpawnerBuild tile, Float imin) -> {
-            if(imin > 0) tile.intervalMin = imin * 60f;
-            tile.timer = 0f;
-            tile.timerTarget = -1f;
+        config(UnitType.class, (SpawnerBuild build, UnitType unit) -> {
+            if (canProduce(unit) && build.unit != unit) {
+                build.unit = unit;
+            }
+            if(build.command != null && (build.unit == null || !build.unit.commands.contains(build.command))){
+                build.command = null;
+            }
         });
-        config(Double.class, (SpawnerBuild tile, Double imax) -> {
-            if(imax > 0) tile.intervalMax = (float) (imax * 60f);
-            tile.timer = 0f;
-            tile.timerTarget = -1f;
-        });
-        config(Integer.class, (SpawnerBuild tile, Integer amount) -> {
-            if(amount >= 0) tile.amount = amount;
-        });
-        config(String.class, (SpawnerBuild tile, String radius) -> {
-            if(Strings.parseFloat(radius, 0f) >= 0) tile.radius = Strings.parseFloat(radius, 0f) * tilesize;
+        config(SpawnerBlockConfig.class, (SpawnerBuild build, SpawnerBlockConfig c) -> {
+            if (canProduce(c.unit) && build.unit != c.unit) {
+                build.unit = c.unit;
+                build.timer = 0f;
+            }
+            if(build.command != null && (build.unit == null || !build.unit.commands.contains(build.command))){
+                build.command = null;
+            }
+            if(c.intervalMin > 0 && c.intervalMin != build.intervalMin) {
+                build.intervalMin = c.intervalMin * Time.toSeconds;
+                build.timer = 0f;
+                build.timerTarget = -1f;
+            }
+            if(c.intervalMax > 0 && c.intervalMax != build.intervalMax) {
+                build.intervalMax = c.intervalMax * Time.toSeconds;
+                build.timer = 0f;
+                build.timerTarget = -1f;
+            }
+            if(c.amount >= 0) build.amount = c.amount;
+            if(c.radius >= 0) build.radius = c.radius * tilesize;
         });
     }
     public class SpawnerBlockConfig {
@@ -98,10 +104,16 @@ public class SpawnerBlock extends SpawnEgg{
         public float intervalMax;
         public int amount;
         public float radius;
+        public SpawnerBlockConfig(UnitType unit, float intervalMin, float intervalMax, int amount, float radius){
+            this.unit = unit;
+            this.intervalMin = intervalMin;
+            this.intervalMax = intervalMax;
+            this.amount = amount;
+            this.radius = radius;
+        }
     }
 
-    public int maxTextLength = 40;
-    public int maxNewlines = 1;
+    public int maxTextLength = 9999999;
 
     public Effect spawnSmokeEffect = Fx.smokeCloud;
     public Effect spawnEffect = Fx.spawn;
@@ -141,7 +153,6 @@ public class SpawnerBlock extends SpawnEgg{
 
     public class SpawnerBuild extends PayloadBlock.PayloadBlockBuild<Payload> {
         public UnitType unit;
-        public Block configBlock;
         public @Nullable Vec2 commandPos;
         public @Nullable UnitCommand command;
         public float intervalMin = 600f;
@@ -156,85 +167,45 @@ public class SpawnerBlock extends SpawnEgg{
         private float rotateSpeed = 3f;
         private float currentRotation = 0f;
 
-        public StringBuilder intervalMinMessage = new StringBuilder();
-        public StringBuilder intervalMaxMessage = new StringBuilder();
-        public StringBuilder amountMessage = new StringBuilder();
-        public StringBuilder radiusMessage = new StringBuilder();
-
-        private TextButton[] fluxButton = new TextButton[4];
+        private TextButton[] inputButton = new TextButton[4];
 
         @Override
         public void buildConfiguration(Table table) {
             ItemSelection.buildTable(SpawnerBlock.this, table,
-
-                    (content.units().select(SpawnerBlock.this::canProduce).as()),
-                    () -> (UnlockableContent) config(), this::configure, selectionRows, selectionColumns);
-            inputButton(table,0, Float.class, intervalMinMessage, "spawner.intervalmin", intervalMin / 60f, "spawner.intervalmin.edit");
-            inputButton(table,1, Double.class, intervalMaxMessage, "spawner.intervalmax", intervalMax / 60f, "spawner.intervalmax.edit");
-            inputButton(table,2, Integer.class, amountMessage, "spawner.amount", amount, "spawner.amount.edit");
-            inputButton(table,3, String.class, radiusMessage, "spawner.radius", radius / tilesize, "spawner.radius.edit");
-        }
-
-        public void inputButton(Table table, int num, Class<?> type, StringBuilder message,
-                                String bundleButton, Object buttonValue, String bundleTitle){
-            table.row();
-            table.image().color(Pal.gray).height(2f).growX().padBottom(4f).row();
-            fluxButton[num] = new TextButton(Core.bundle.format(bundleButton, buttonValue), Styles.flatTogglet);
-            fluxButton[num].changed(() -> {
+                    (content.units().select(SpawnerBlock.this::canProduce).as()), () -> ((SpawnerBlockConfig)config()).unit, ut -> {
+                    if(ut != unit){
+                        configure(new SpawnerBlockConfig(ut, intervalMin, intervalMax, amount, radius));
+                    }
+                }, selectionRows, selectionColumns);
+            TextButton nameButton = new TextButton(Core.bundle.format("spawnegg.editname"), Styles.flatTogglet);
+            nameButton.changed(() -> {
                         if (mobile) {
-                            var contents = message;
+                            var contents = unit == null ? "" : unit.name;
                             Core.input.getTextInput(new Input.TextInput() {{
-                                text = contents.toString();
+                                text = contents;
                                 multiline = true;
-                                maxLength = maxTextLength;
+                                maxLength = 9999999;
                                 accepted = str -> {
-                                    if (!str.contentEquals(contents)) {
-                                        if(type == Float.class || type == Double.class) {
-                                            if(type == Double.class){
-                                                configure((double) Strings.parseFloat(str, 0f));
-                                            }else{
-                                                configure(Strings.parseFloat(str, 0f));
-                                            }
-                                        }else if(type == Integer.class) {
-                                            configure(Strings.parseInt(str, 0));
-                                        }else{
-                                            configure(str);
+                                    if (!str.contentEquals(contents)){
+                                        UnitType ut = content.units().find(utf -> Objects.equals(utf.name, str));
+                                        if(ut != null){
+                                            configure(ut);
                                         }
                                     }
                                 };
                             }});
                         } else {
-                            BaseDialog dialog = new BaseDialog("@" + bundleTitle);
+                            BaseDialog dialog = new BaseDialog("@spawnegg.editnamedialog");
                             dialog.setFillParent(false);
-                            TextArea a = dialog.cont.add(new TextArea(message.toString().replace("\r", "\n"))).size(380f, 160f).get();
-                            a.setFilter((textField, c) -> {
-                                if (c == '\n') {
-                                    int count = 0;
-                                    for (int i = 0; i < textField.getText().length(); i++) {
-                                        if (textField.getText().charAt(i) == '\n') {
-                                            count++;
-                                        }
-                                    }
-                                    return count < maxNewlines;
-                                }
-                                return true;
-                            });
-                            a.setMaxLength(maxTextLength);
+                            TextArea a = dialog.cont.add(new TextArea(unit == null ? "" : unit.name)).size(380f, 160f).get();
+                            a.setMaxLength(9999999);
                             dialog.cont.row();
-                            dialog.cont.label(() -> a.getText().length() + " / " + maxTextLength).color(Color.lightGray);
+                            dialog.cont.label(() -> a.getText().length() + " / " + 9999999).color(Color.lightGray);
                             dialog.buttons.button("@ok", () -> {
-                                if (!a.getText().contentEquals(message)) {
-                                    String str = a.getText();
-                                    if(type == Float.class || type == Double.class) {
-                                        if(type == Double.class){
-                                            configure((double) Strings.parseFloat(str, 0f));
-                                        }else{
-                                            configure(Strings.parseFloat(str, 0f));
-                                        }
-                                    }else if(type == Integer.class) {
-                                        configure(Strings.parseInt(str, 0));
-                                    }else{
-                                        configure(str);
+                                if (!a.getText().contentEquals(unit == null ? "" : unit.name)){
+                                    UnitType ut = content.units().find(utf -> Objects.equals(utf.name, a.getText()));
+                                    if(ut != null){
+                                        configure(ut);
                                     }
                                 }
                                 dialog.hide();
@@ -248,29 +219,80 @@ public class SpawnerBlock extends SpawnEgg{
                             dialog.show();
                         }
                         deselect();
-                        fluxButton[num].setChecked(false);
+                        nameButton.setChecked(false);
                     }
             );
-            table.add(fluxButton[num]).height(40f).growX();
+            table.row();
+            table.add(nameButton).height(40f).growX().row();
+            inputButton(table,0, intervalMin / Time.toSeconds, "spawner.intervalmin", intervalMin / Time.toSeconds, "spawner.intervalmin.edit");
+            inputButton(table,1, intervalMax / Time.toSeconds, "spawner.intervalmax", intervalMax / Time.toSeconds, "spawner.intervalmax.edit");
+            inputButton(table,2, amount, "spawner.amount", amount, "spawner.amount.edit");
+            inputButton(table,3, radius / tilesize, "spawner.radius", radius / tilesize, "spawner.radius.edit");
         }
 
-        public void calculate(){
-            if(!intervalMinMessage.isEmpty()) {
-                float intervalMinFloat = Strings.parseFloat(intervalMinMessage.toString(), 0f);
-                if (intervalMinFloat > 0f) intervalMin = intervalMinFloat * 60f;
-            }
-            if(!intervalMaxMessage.isEmpty()) {
-                float intervalMaxFloat = Strings.parseFloat(intervalMaxMessage.toString(), 0f);
-                if (intervalMaxFloat > 0f) intervalMax = intervalMaxFloat * 60f;
-            }
-            if(!amountMessage.isEmpty()) {
-                int amountInteger = Strings.parseInt(amountMessage.toString(), 0);
-                if (amountInteger >= 0) amount = amountInteger;
-            }
-            if(!radiusMessage.isEmpty()) {
-                float radiusFloat = Strings.parseFloat(radiusMessage.toString(), 0f);
-                if (radiusFloat >= 0f) radius = radiusFloat * tilesize;
-            }
+        public void inputButton(Table table, int num, Object obj,
+                                String bundleButton, Object buttonValue, String bundleTitle){
+            table.image().color(Pal.gray).height(2f).growX().padBottom(4f).row();
+            inputButton[num] = new TextButton(Core.bundle.format(bundleButton, buttonValue), Styles.flatTogglet);
+            inputButton[num].changed(() -> {
+                        if (mobile) {
+                            Core.input.getTextInput(new Input.TextInput() {{
+                                text = obj.toString();
+                                multiline = true;
+                                maxLength = maxTextLength;
+                                accepted = str -> {
+                                    if (!str.contentEquals(obj.toString())) {
+                                        var cfg = new SpawnerBlockConfig(unit, intervalMin, intervalMax, amount, radius);
+                                        if(num == 0){
+                                            cfg.intervalMin = Float.parseFloat(str);
+                                        }else if(num == 1){
+                                            cfg.intervalMax = Float.parseFloat(str);
+                                        }else if(num == 2){
+                                            cfg.amount = Integer.parseInt(str);
+                                        }else if(num == 3){
+                                            cfg.radius = Float.parseFloat(str);
+                                        }
+                                        configure(cfg);
+                                    }
+                                };
+                            }});
+                        } else {
+                            BaseDialog dialog = new BaseDialog("@" + bundleTitle);
+                            dialog.setFillParent(false);
+                            TextArea a = dialog.cont.add(new TextArea(obj.toString())).size(380f, 160f).get();
+                            a.setMaxLength(maxTextLength);
+                            dialog.cont.row();
+                            dialog.cont.label(() -> a.getText().length() + " / " + maxTextLength).color(Color.lightGray);
+                            dialog.buttons.button("@ok", () -> {
+                                if (!a.getText().contentEquals(obj.toString())) {
+                                    String str = a.getText();
+                                    var cfg = new SpawnerBlockConfig(unit, intervalMin / Time.toSeconds, intervalMax / Time.toSeconds, amount, radius / tilesize);
+                                    if(num == 0){
+                                        cfg.intervalMin = Float.parseFloat(str);
+                                    }else if(num == 1){
+                                        cfg.intervalMax = Float.parseFloat(str);
+                                    }else if(num == 2){
+                                        cfg.amount = Integer.parseInt(str);
+                                    }else if(num == 3){
+                                        cfg.radius = Float.parseFloat(str);
+                                    }
+                                    configure(cfg);
+                                }
+                                dialog.hide();
+                            }).size(130f, 60f);
+                            dialog.update(() -> {
+                                if (tile.build != this) {
+                                    dialog.hide();
+                                }
+                            });
+                            dialog.closeOnBack();
+                            dialog.show();
+                        }
+                        deselect();
+                        inputButton[num].setChecked(false);
+                    }
+            );
+            table.add(inputButton[num]).height(40f).growX().row();
         }
 
         public void doSpawn(){
@@ -497,7 +519,7 @@ public class SpawnerBlock extends SpawnEgg{
             write.s(unit == null ? -1 : unit.id);
             TypeIO.writeVecNullable(write, commandPos);
             write.f(intervalMin);
-            write.d((double)intervalMax);
+            write.d(intervalMax);
             write.i(amount);
             write.str(String.valueOf(radius));
         }
@@ -534,7 +556,7 @@ public class SpawnerBlock extends SpawnEgg{
 
         @Override
         public Object config(){
-            return unit == null ? configBlock : unit;
+            return new SpawnerBlockConfig(unit, intervalMin / Time.toSeconds, intervalMax / Time.toSeconds, amount, radius / tilesize);
         }
 
         @Override

@@ -113,14 +113,6 @@ public class SpawnEgg extends PayloadBlock {
             commandPos = target;
         }
 
-
-        public boolean canSetCommand(){
-            var output = unit;
-            return output != null && output.commands.size > 1 && output.allowChangeCommands &&
-                    //to avoid cluttering UI, don't show command selection for "standard" units that only have two commands.
-                    !(output.commands.size == 2 && output.commands.get(1) == UnitCommand.enterPayloadCommand);
-        }
-
         @Override
         public void buildConfiguration(Table table){
             ItemSelection.buildTable(SpawnEgg.this, table,
@@ -148,18 +140,6 @@ public class SpawnEgg extends PayloadBlock {
                             BaseDialog dialog = new BaseDialog("@spawnegg.editnamedialog");
                             dialog.setFillParent(false);
                             TextArea a = dialog.cont.add(new TextArea(unit == null ? "" : unit.name)).size(380f, 160f).get();
-                            a.setFilter((textField, c) -> {
-                                if (c == '\n') {
-                                    int count = 0;
-                                    for (int i = 0; i < textField.getText().length(); i++) {
-                                        if (textField.getText().charAt(i) == '\n') {
-                                            count++;
-                                        }
-                                    }
-                                    return true;
-                                }
-                                return true;
-                            });
                             a.setMaxLength(9999999);
                             dialog.cont.row();
                             dialog.cont.label(() -> a.getText().length() + " / " + 9999999).color(Color.lightGray);

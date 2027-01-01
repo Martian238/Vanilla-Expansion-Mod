@@ -20,7 +20,7 @@ Team.green.hasPalette = true;
 Team.green.ignoreUnitCap = true;
 Team.green.name = "lacuna";
 */
-Planets.tantros.visible = true;
+//Planets.tantros.visible = true;
 //require("blocks");
 //log("endblocks");
 //require("sectors");
