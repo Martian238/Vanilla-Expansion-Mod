@@ -1,5 +1,4 @@
 package VanillaExpansion;
-
 import VanillaExpansion.content.*;
 import VanillaExpansion.effects.OneBitRenderer;
 import VanillaExpansion.expand.abilities.Hotbar.GreatswordModule;
@@ -16,11 +15,9 @@ import VanillaExpansion.expand.ui.HotbarUI;
 import VanillaExpansion.expand.world.block.RectangleBlock;
 import VanillaExpansion.expand.world.block.defense.ShieldArcUnitPowerTurret;
 import VanillaExpansion.expand.world.block.distribution.ParcelNetwork;
-import VanillaExpansion.ui.VEFontIcons;
 import VanillaExpansion.ui.VEFonts;
 import VanillaExpansion.ui.VEStyles;
 import VanillaExpansion.ui.bossrush.BossRushRegistry;
-import arc.Core;
 import arc.Events;
 import arc.files.Fi;
 import arc.graphics.Color;
@@ -30,20 +27,30 @@ import arc.scene.ui.layout.Table;
 import arc.util.Log;
 import arc.util.Time;
 import mindustry.Vars;
+import mindustry.editor.MapResizeDialog;
 import mindustry.game.EventType;
 import mindustry.mod.Mod;
 import mindustry.ui.Fonts;
 import mindustry.ui.dialogs.BaseDialog;
 import mindustry.world.Block;
-
 import java.util.Arrays;
-
+import static arc.Core.settings;
 import static mindustry.Vars.*;
 public class VanillaExpansionMod extends Mod {
     public static Fi modRoot;
     private final boolean textTest = false;
     public static HotbarUI HotbarUI = new HotbarUI();
     public static MultiCrafterPayloadFragment payloadFragment;
+    static {
+        Team2Loader.load();
+        MapResizeDialog.minSize = 5;
+        MapResizeDialog.maxSize = 1000;
+        Vars.maxSchematicSize = 600;
+        if (!Vars.headless) {
+            Vars.renderer.maxZoom = 25f;
+            Vars.renderer.minZoom = 0.2f;
+        }
+    }
     @Override
     public void init() {
         mindustry.net.Net.registerPacket(WarpAbility.WarpRequestPacket::new);
@@ -203,7 +210,7 @@ public class VanillaExpansionMod extends Mod {
 
         Fi root = Vars.mods.getMod(VanillaExpansionMod.class).root;
         Log.info("Mod assets: " + Arrays.toString(root.list()));
-        String locale = Core.settings.getString("locale", "en");
+        String locale = settings.getString("locale", "en");
         Log.info("Locale : " + locale);
     }
 }
