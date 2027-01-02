@@ -7,7 +7,6 @@ import VanillaExpansion.expand.world.block.defense.MelonicArrayPillar;
 import VanillaExpansion.expand.world.block.defense.ShieldArcUnitPowerTurret;
 import VanillaExpansion.expand.world.block.defense.TantalumWall;
 import VanillaExpansion.expand.world.block.liquid.LiquidSorter;
-import VanillaExpansion.expand.world.block.liquid.Pipe;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeBeaconSpawner;
 import VanillaExpansion.expand.world.block.mechanism.OrbitStrikeProcessor;
 import VanillaExpansion.expand.world.block.mechanism.minigames.BeamSensor;
@@ -336,7 +335,6 @@ public class VEJSBlocks {
         new LiquidBridge("silicide-bridge-conduit");
         new LiquidSource("silicide-fluid-source");
         new LiquidVoid("silicide-fluid-void");
-        new Pipe("acid-resistant-conduit");
         new Conduit("silver-conduit");
         new ArmoredConduit("silver-conduit-armored");
         new LiquidRouter("valve-fluid-distribute");
