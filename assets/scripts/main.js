@@ -4,7 +4,7 @@ Vars.maxSchematicSize = 600
 require("sectorSize");
 //require("base/library");
 //require("units");
-require("items");
+//require("items");
 if (!Vars.headless) {
 Vars.renderer.maxZoom = 25;
 Vars.renderer.minZoom = 0.2;
@@ -28,4 +28,4 @@ Team.green.name = "lacuna";
 require("team2");
 log("endteam2");
 //require("planets");
-log("endplanets");
+//log("endplanets");

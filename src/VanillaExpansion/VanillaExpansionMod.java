@@ -180,6 +180,7 @@ public class VanillaExpansionMod extends Mod {
         VECacheLayer.init();
         //VanillaExpansion.effects.SpecialDeathEffects.load();
         //VanillaExpansion.expand.special.SpecialContent.load();
+        VEJSItems.load();
         VEItems.load();
         VEJSLiquids.load();
         VELiquids.load();
